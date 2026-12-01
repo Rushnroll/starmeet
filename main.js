@@ -2,6 +2,8 @@ const path = require('path');
 const { app, BrowserWindow, session, desktopCapturer, dialog } = require('electron');
 const { autoUpdater } = require('electron-updater');
 
+app.setAppUserModelId('com.starmeet.app');
+
 const APP_URL = 'https://starmeet-kwly.vercel.app';
 const ALLOWED_PERMISSIONS = new Set(['media', 'display-capture', 'clipboard-sanitized-write']);
 
@@ -87,7 +89,7 @@ function createMainWindow() {
     height: 860,
     backgroundColor: '#070b14',
     autoHideMenuBar: true,
-    icon: path.join(__dirname, 'icon-512.png'),
+    icon: path.join(__dirname, 'icon.ico'),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false

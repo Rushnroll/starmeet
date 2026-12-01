@@ -6,6 +6,7 @@
   <title>StarMeet HD — Tactical Squad Video & Voice</title>
   <meta name="theme-color" content="#070b14">
   <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/x-icon" href="/icon.ico">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,11 +86,15 @@
       align-items: center;
       justify-content: center;
       color: var(--accent-cyan);
+      overflow: hidden;
     }
 
+    .brand-emblem img,
     .brand-emblem svg {
-      width: 19px;
-      height: 19px;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-title {
@@ -755,10 +760,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-emblem">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
+        <img src="/icon-192.png" alt="StarMeet Logo">
       </div>
       <div class="brand-title">
         <h1 class="hud-font">StarMeet</h1>
