@@ -1,0 +1,41 @@
+{
+  "name": "starmeet",
+  "version": "1.0.0",
+  "description": "StarMeet Desktop — 4K Ultra HD Tactical Squad Video & Voice",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.starmeet.app",
+    "productName": "StarMeet",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Rushnroll",
+        "repo": "starmeet"
+      }
+    ],
+    "files": [
+      "main.js",
+      "icon-512.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon-512.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
