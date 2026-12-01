@@ -753,7 +753,7 @@
       </div>
       <div class="brand-title">
         <h1 class="hud-font">StarMeet</h1>
-        <span class="hd-tag">1080p HD • 128 kbps Stereo • Süresiz</span>
+        <span class="hd-tag">4K Ultra HD • 128 kbps Stereo • Süresiz</span>
       </div>
     </div>
 
@@ -854,7 +854,7 @@
             <span id="name-local">Sen</span>
             <span class="muted-pill" id="muted-local" style="display: none;">(Sessizde)</span>
           </div>
-          <span class="conn-badge connected" id="quality-badge-local">1080p HD • Canlı</span>
+          <span class="conn-badge connected" id="quality-badge-local">4K Ultra HD • Hazır</span>
         </div>
       </div>
     </div>
@@ -990,6 +990,12 @@
       const urlRoom = params.get('room');
       if (urlRoom) document.getElementById('roomInput').value = urlRoom;
 
+      const localVideoEl = document.getElementById('video-local');
+      if (localVideoEl) {
+        localVideoEl.addEventListener('loadedmetadata', updateLocalQualityBadge);
+        localVideoEl.addEventListener('resize', updateLocalQualityBadge);
+      }
+
       await startLocalMedia();
       await refreshDeviceLists();
     });
@@ -1006,7 +1012,7 @@
       return (name || '?').trim().slice(0, 2).toUpperCase();
     }
 
-    // Full HD 1080p Kamera + 48kHz Stüdyo Ses Yakalama
+    // 4K Ultra HD Kademeli Kamera + 48kHz Stüdyo Ses Yakalama
     async function startLocalMedia() {
       const audioConstraints = {
         deviceId: selectedAudioDeviceId ? { exact: selectedAudioDeviceId } : undefined,
@@ -1017,46 +1023,38 @@
         autoGainControl: false
       };
 
-      const videoConstraints = {
-        deviceId: selectedVideoDeviceId ? { exact: selectedVideoDeviceId } : undefined,
-        width: { ideal: 1920, min: 1280 },
-        height: { ideal: 1080, min: 720 },
-        frameRate: { ideal: 60, min: 30 }
-      };
+      const deviceConstraint = selectedVideoDeviceId ? { exact: selectedVideoDeviceId } : undefined;
+      const videoProfiles = [
+        { width: { ideal: 3840, min: 2561 }, height: { ideal: 2160, min: 1441 }, frameRate: { ideal: 60, min: 30 } },
+        { width: { ideal: 2560, min: 1921 }, height: { ideal: 1440, min: 1081 }, frameRate: { ideal: 60, min: 30 } },
+        { width: { ideal: 1920, min: 1280 }, height: { ideal: 1080, min: 720 }, frameRate: { ideal: 60, min: 50 } },
+        { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
+      ];
 
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({
-          audio: audioConstraints,
-          video: videoConstraints
-        });
-      } catch (err) {
+      localStream = null;
+      for (const profile of videoProfiles) {
         try {
           localStream = await navigator.mediaDevices.getUserMedia({
             audio: audioConstraints,
-            video: {
-              deviceId: selectedVideoDeviceId ? { exact: selectedVideoDeviceId } : undefined,
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-              frameRate: { ideal: 30 }
-            }
+            video: { deviceId: deviceConstraint, ...profile }
           });
-        } catch (err2) {
-          localStream = await navigator.mediaDevices.getUserMedia({
-            audio: audioConstraints,
-            video: false
-          });
-          isCamOn = false;
-        }
+          break;
+        } catch (_) {}
+      }
+
+      if (!localStream) {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: audioConstraints,
+          video: false
+        });
+        isCamOn = false;
       }
 
       const vTrack = localStream.getVideoTracks()[0];
       if (vTrack) {
         vTrack.enabled = isCamOn;
-        const s = vTrack.getSettings();
-        if (s.width && s.height) {
-          document.getElementById('quality-badge-local').textContent = `${s.height}p ${Math.round(s.frameRate || 30)}fps • HD`;
-        }
       }
+      updateLocalQualityBadge();
 
       const aTrack = localStream.getAudioTracks()[0];
       if (aTrack) {
@@ -1296,45 +1294,80 @@
       updateGridCount();
     }
 
-    // SDP Üzerinden 128 kbps Stereo Opus Ses & Kesintisiz Akış Optimizasyonu
+    // SDP Üzerinden 128 kbps Stereo Opus Ses & 4K Video Bitrate Optimizasyonu
     function enhanceSdpQuality(sdp) {
       if (!sdp) return sdp;
       const lines = sdp.split('\r\n');
       let opusPayload = null;
+      const videoPayloads = new Set();
 
       for (const line of lines) {
-        const match = line.match(/^a=rtpmap:(\d+)\s+opus\/48000/i);
-        if (match) {
-          opusPayload = match[1];
-          break;
+        if (!opusPayload) {
+          const opusMatch = line.match(/^a=rtpmap:(\d+)\s+opus\/48000/i);
+          if (opusMatch) opusPayload = opusMatch[1];
+        }
+        const videoMatch = line.match(/^a=rtpmap:(\d+)\s+(VP9|H264|AV1)\/\d+/i);
+        if (videoMatch) {
+          videoPayloads.add(videoMatch[1]);
         }
       }
 
-      if (!opusPayload) return sdp;
+      if (!opusPayload && videoPayloads.size === 0) return sdp;
 
-      return lines.map((line) => {
-        if (line.startsWith(`a=fmtp:${opusPayload} `)) {
-          let fmtp = line;
-          const params = {
-            minptime: '10',
-            useinbandfec: '1',
-            maxaveragebitrate: '128000',
-            stereo: '1',
-            'sprop-stereo': '1',
-            usedtx: '0'
-          };
-          for (const [k, v] of Object.entries(params)) {
-            const regex = new RegExp(`${k}=[^;]+`);
-            if (regex.test(fmtp)) {
-              fmtp = fmtp.replace(regex, `${k}=${v}`);
-            } else {
-              fmtp += `;${k}=${v}`;
-            }
+      const opusParams = {
+        minptime: '10',
+        useinbandfec: '1',
+        maxaveragebitrate: '128000',
+        stereo: '1',
+        'sprop-stereo': '1',
+        usedtx: '0'
+      };
+
+      const videoParams = {
+        'x-google-start-bitrate': '4000',
+        'x-google-min-bitrate': '2000',
+        'x-google-max-bitrate': '16000'
+      };
+
+      const mergeFmtpParams = (fmtpLine, params) => {
+        let updated = fmtpLine.trimEnd();
+        for (const [k, v] of Object.entries(params)) {
+          const regex = new RegExp(`([;\\s])${k}=[^;]+`);
+          if (regex.test(updated)) {
+            updated = updated.replace(regex, `$1${k}=${v}`);
+          } else {
+            const sep = !updated.includes(' ') ? ' ' : (updated.endsWith(';') ? '' : ';');
+            updated += `${sep}${k}=${v}`;
           }
-          return fmtp;
         }
+        return updated;
+      };
+
+      const existingFmtpPayloads = new Set();
+      const updatedLines = lines.map((line) => {
+        const fmtpMatch = line.match(/^a=fmtp:(\d+)\s+/);
+        if (!fmtpMatch) return line;
+        const pt = fmtpMatch[1];
+        existingFmtpPayloads.add(pt);
+        if (pt === opusPayload) return mergeFmtpParams(line, opusParams);
+        if (videoPayloads.has(pt)) return mergeFmtpParams(line, videoParams);
         return line;
-      }).join('\r\n');
+      });
+
+      const finalLines = [];
+      for (const line of updatedLines) {
+        finalLines.push(line);
+        const rtpmapMatch = line.match(/^a=rtpmap:(\d+)\s+/);
+        if (rtpmapMatch) {
+          const pt = rtpmapMatch[1];
+          if (videoPayloads.has(pt) && !existingFmtpPayloads.has(pt)) {
+            finalLines.push(mergeFmtpParams(`a=fmtp:${pt}`, videoParams));
+            existingFmtpPayloads.add(pt);
+          }
+        }
+      }
+
+      return finalLines.join('\r\n');
     }
 
     async function applySenderBitrates(pc) {
@@ -1346,7 +1379,18 @@
             params.encodings = [{}];
           }
           if (sender.track.kind === 'video') {
-            params.encodings[0].maxBitrate = isScreenSharing ? 6000000 : 4000000;
+            const height = sender.track.getSettings?.().height || 0;
+            let videoBitrate = 5000000;
+            if (isScreenSharing) {
+              videoBitrate = 16000000;
+            } else if (height >= 2160) {
+              videoBitrate = 14000000;
+            } else if (height >= 1440) {
+              videoBitrate = 8000000;
+            } else if (height >= 1080) {
+              videoBitrate = 5000000;
+            }
+            params.encodings[0].maxBitrate = videoBitrate;
             params.degradationPreference = 'maintain-resolution';
           } else if (sender.track.kind === 'audio') {
             params.encodings[0].maxBitrate = 128000;
@@ -1702,8 +1746,8 @@
       try {
         screenStream = await navigator.mediaDevices.getDisplayMedia({
           video: {
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
+            width: { ideal: 3840, max: 3840 },
+            height: { ideal: 2160, max: 2160 },
             frameRate: { ideal: 60, max: 60 }
           },
           audio: true
@@ -1722,7 +1766,9 @@
 
         updateLocalHud();
         broadcastMediaState();
-        showToast('1080p 60FPS ekran paylaşımı başladı.');
+        const ss = screenTrack.getSettings ? screenTrack.getSettings() : {};
+        const shareLabel = ss.height ? `${ss.height}p ${Math.round(ss.frameRate || 60)}FPS` : '4K 60FPS';
+        showToast(`${shareLabel} ekran paylaşımı başladı.`);
       } catch (_) {}
     }
 
@@ -1777,6 +1823,33 @@
       await Promise.all(tasks);
     }
 
+    function updateLocalQualityBadge() {
+      const badge = document.getElementById('quality-badge-local');
+      if (!badge) return;
+
+      const activeTrack = isScreenSharing
+        ? screenStream?.getVideoTracks()[0]
+        : localStream?.getVideoTracks()[0];
+
+      if (!activeTrack || (!isScreenSharing && !isCamOn)) {
+        badge.textContent = 'Kamera Kapalı';
+        badge.className = 'conn-badge warn';
+        return;
+      }
+
+      const s = activeTrack.getSettings ? activeTrack.getSettings() : {};
+      badge.className = 'conn-badge connected';
+      if (s.height) {
+        const fps = Math.round(s.frameRate || 30);
+        const tier = s.height >= 2160 ? '4K' : (s.height >= 1440 ? '2K' : 'HD');
+        badge.textContent = isScreenSharing
+          ? `${s.height}p ${fps}fps • ${tier} Ekran`
+          : `${s.height}p ${fps}fps • ${tier}`;
+      } else {
+        badge.textContent = isScreenSharing ? 'Ekran Paylaşımı • Canlı' : 'HD • Canlı';
+      }
+    }
+
     function updateLocalHud() {
       const showVideo = isCamOn || isScreenSharing;
       document.getElementById('avatar-local').classList.toggle('hidden', showVideo);
@@ -1793,6 +1866,8 @@
       const btnScreen = document.getElementById('btnScreen');
       btnScreen.classList.toggle('active-share', isScreenSharing);
       document.getElementById('btnScreenText').textContent = isScreenSharing ? 'Paylaşımı Durdur' : 'Ekran Paylaş';
+
+      updateLocalQualityBadge();
     }
 
     function broadcastMediaState() {
