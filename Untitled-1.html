@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StarMeet — Tactical Squad Comms</title>
+  <meta name="theme-color" content="#070b14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-space: #060913;
+      --bg-panel: #0d1424;
+      --bg-card: #111a2e;
+      --bg-input: #080d1a;
+      --border-hud: #1e2d4a;
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-gold: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #0f1b33 0%, var(--bg-space) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .hud-font {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.05em;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(13, 20, 36, 0.88);
+      border-bottom: 1px solid var(--border-hud);
+      backdrop-filter: blur(10px);
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(59, 130, 246, 0.35));
+      border: 1px solid var(--accent-cyan);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+    }
+
+    .brand-emblem svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand-title h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--accent-gold);
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title p {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .room-status-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .room-status-bar.active {
+      display: flex;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hud);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .btn-invite {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent-cyan);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-invite:hover {
+      background: var(--accent-cyan);
+      color: #060913;
+    }
+
+    /* LOBBY SCREEN */
+    .lobby-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .lobby-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hud);
+      border-radius: 18px;
+      padding: 30px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(56, 189, 248, 0.08);
+      position: relative;
+    }
+
+    .lobby-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-gold), transparent);
+    }
+
+    .lobby-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .lobby-header h2 {
+      font-size: 1.35rem;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .lobby-header p {
+      font-size: 0.86rem;
+      color: var(--text-dim);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hud);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mode-option {
+      background: var(--bg-input);
+      border: 1px solid var(--border-hud);
+      border-radius: 10px;
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .mode-option strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .mode-option span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mode-option.active {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+    }
+
+    .mode-option.active strong {
+      color: var(--accent-cyan);
+    }
+
+    .btn-join {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-join:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-join:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* ROOM / SQUAD ARENA */
+    .room-container {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 16px 20px 96px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .room-container.active {
+      display: flex;
+    }
+
+    .game-mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      flex-wrap: wrap;
+    }
+
+    .game-mode-banner.active {
+      display: flex;
+    }
+
+    .video-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      align-content: center;
+    }
+
+    .peer-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 2px solid var(--border-hud);
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .peer-card.speaking {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.4);
+    }
+
+    .peer-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #070b14;
+      display: block;
+    }
+
+    .peer-card.local video.mirror {
+      transform: scaleX(-1);
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, #13203b 0%, #080d1a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .avatar-overlay.hidden {
+      display: none;
+    }
+
+    .avatar-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(59, 130, 246, 0.35));
+      border: 2px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .avatar-status-text {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .peer-hud-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .peer-name-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 9, 19, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .conn-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(6, 9, 19, 0.82);
+      border: 1px solid var(--border-hud);
+      color: var(--accent-cyan);
+    }
+
+    .conn-badge.connected {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .conn-badge.warn {
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    /* BOTTOM CONTROL DOCK */
+    .control-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(13, 20, 36, 0.94);
+      border: 1px solid var(--border-hud);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      padding: 10px 14px;
+      border-radius: 16px;
+      z-index: 50;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+
+    .control-dock.active {
+      display: flex;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hud);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-cyan);
+      background: #17233d;
+    }
+
+    .ctrl-btn.off {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .ctrl-btn.active-feature {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .ctrl-btn.leave {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.leave:hover {
+      background: #dc2626;
+    }
+
+    .ctrl-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      background: #0f172a;
+      border: 1px solid var(--accent-cyan);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transform: translateX(130%);
+      transition: transform 0.25s ease;
+      z-index: 100;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    @media (max-width: 640px) {
+      .video-grid {
+        grid-template-columns: 1fr;
+      }
+      .ctrl-btn span {
+        display: none;
+      }
+      .ctrl-btn {
+        padding: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HUD -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1 class="hud-font">StarMeet <span class="brand-badge">P2P • Süresiz</span></h1>
+        <p>Düşük Gecikmeli Takım Ses & Görüntü Kanalı</p>
+      </div>
+    </div>
+
+    <div class="room-status-bar" id="roomStatusBar">
+      <div class="status-pill">
+        <span class="pulse-dot"></span>
+        <span>Kanal: <strong id="activeRoomLabel">-</strong></span>
+      </div>
+      <div class="status-pill">
+        <span>Süre: <strong id="callTimer">00:00:00</strong></span>
+      </div>
+      <button type="button" class="btn-invite" onclick="copyInviteLink()">
+        Davet Linkini Kopyala
+      </button>
+    </div>
+  </header>
+
+  <!-- LOBBY SCREEN -->
+  <main class="lobby-container" id="lobbyScreen">
+    <div class="lobby-card">
+      <div class="lobby-header">
+        <h2 class="hud-font">Komuta Kanalına Bağlan</h2>
+        <p>Süre sınırı olmadan ekiple anında sesli ve görüntülü bağlan</p>
+      </div>
+
+      <form id="joinForm">
+        <div class="form-group">
+          <label for="nicknameInput">Oyuncu / Komutan Adın</label>
+          <input type="text" id="nicknameInput" class="form-control" placeholder="Örn: Umut / Raynor" maxlength="24" required>
+        </div>
+
+        <div class="form-group">
+          <label for="roomInput">Kanal Adı</label>
+          <input type="text" id="roomInput" class="form-control" value="hyperion-squad" placeholder="Örn: hyperion-squad" maxlength="32" required>
+        </div>
+
+        <div class="form-group">
+          <label for="pinInput">Kanal Şifresi (İsteğe Bağlı)</label>
+          <input type="password" id="pinInput" class="form-control" placeholder="Sadece ekibin bileceği şifre" maxlength="24">
+        </div>
+
+        <div class="form-group">
+          <label>Bağlantı Modu</label>
+          <div class="mode-selector">
+            <div class="mode-option active" id="modeVideoOpt" onclick="selectStartMode('video')">
+              <strong>Kamera + Ses</strong>
+              <span>Düşük CPU (360p)</span>
+            </div>
+            <div class="mode-option" id="modeAudioOpt" onclick="selectStartMode('audio')">
+              <strong>Oyun Modu (Ses)</strong>
+              <span>0 GPU Yükü • Max FPS</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-join" id="btnJoinRoom">
+          Kanala Giriş Yap
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ACTIVE ROOM SCREEN -->
+  <section class="room-container" id="roomScreen">
+    <div class="game-mode-banner" id="gameModeBanner">
+      <span><strong>Oyun Modu Aktif:</strong> Görüntü akışı durduruldu — StarCraft FPS ve ping değerin korunuyor.</span>
+      <button type="button" class="btn-invite" onclick="toggleGameAudioOnlyMode()">Görüntüyü Tekrar Aç</button>
+    </div>
+
+    <div class="video-grid" id="videoGrid">
+      <!-- Local Player Card -->
+      <div class="peer-card local" id="card-local">
+        <video id="video-local" class="mirror" autoplay muted playsinline></video>
+        <div class="avatar-overlay" id="avatar-local">
+          <div class="avatar-circle" id="initials-local">U</div>
+          <span class="avatar-status-text" id="status-text-local">Kamera Kapalı (Oyun Modu)</span>
+        </div>
+        <div class="peer-hud-bottom">
+          <div class="peer-name-tag">
+            <span id="name-local">Sen</span>
+          </div>
+          <span class="conn-badge connected" id="mic-badge-local">Mikrofon Açık</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM CONTROL BAR -->
+  <div class="control-dock" id="controlDock">
+    <button type="button" class="ctrl-btn" id="btnMic" onclick="toggleMic()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+      </svg>
+      <span id="btnMicText">Mikrofon Açık</span>
+    </button>
+
+    <button type="button" class="ctrl-btn" id="btnCam" onclick="toggleCamera()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="23 7 16 12 23 17 23 7"></polygon>
+        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+      </svg>
+      <span id="btnCamText">Kamera Açık</span>
+    </button>
+
+    <button type="button" class="ctrl-btn" id="btnGameMode" onclick="toggleGameAudioOnlyMode()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+      <span id="btnGameModeText">Oyun Modu</span>
+    </button>
+
+    <button type="button" class="ctrl-btn" id="btnPtt" onclick="togglePushToTalk()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+        <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"></path>
+      </svg>
+      <span id="btnPttText">Bas-Konuş: Kapalı</span>
+    </button>
+
+    <button type="button" class="ctrl-btn" id="btnScreen" onclick="toggleScreenShare()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+        <line x1="8" y1="21" x2="16" y2="21"></line>
+        <line x1="12" y1="17" x2="12" y2="21"></line>
+      </svg>
+      <span id="btnScreenText">Ekran Paylaş</span>
+    </button>
+
+    <button type="button" class="ctrl-btn leave" onclick="leaveRoom()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      <span>Kanaldan Çık</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Mevcut Supabase Projen (Sadece Realtime Sinyal İletişimi İçin Kullanılır)
+    const SUPABASE_URL = 'https://ixjdsldkgralxqscgnzc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_DiiEDxXmYXRoTI2j0qwdug_5MXG4z8e';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Ücretsiz Public STUN Sunucuları (Doğrudan P2P Bağlantı Keşfi)
+    const ICE_SERVERS = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' }
+      ]
+    };
+
+    const myPeerId = crypto.randomUUID ? crypto.randomUUID() : ('peer-' + Math.random().toString(36).slice(2) + Date.now());
+    let myNickname = '';
+    let roomName = '';
+    let roomPin = '';
+    let startMode = 'video'; // 'video' | 'audio'
+
+    let channel = null;
+    let localStream = null;
+    let screenStream = null;
+    let isMicOn = true;
+    let isCamOn = true;
+    let isGameAudioOnly = false;
+    let isScreenSharing = false;
+    let pushToTalkEnabled = false;
+    let pttKey = 'KeyV'; // Varsayılan Bas-Konuş tuşu: V
+    let pttKeyLabel = 'V';
+    let isPttPressed = false;
+
+    const peers = {}; // remoteId -> { pc, meta, iceQueue, makingOffer, videoTransceiver }
+    let timerInterval = null;
+    let callStartTime = null;
+    let audioContext = null;
+
+    // Sayfa Açılışında Kayıtlı İsim ve URL Kanalını Yükle
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedName = localStorage.getItem('starmeet_nickname');
+      if (savedName) document.getElementById('nicknameInput').value = savedName;
+
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = params.get('room');
+      if (urlRoom) document.getElementById('roomInput').value = urlRoom;
+    });
+
+    function selectStartMode(mode) {
+      startMode = mode;
+      document.getElementById('modeVideoOpt').classList.toggle('active', mode === 'video');
+      document.getElementById('modeAudioOpt').classList.toggle('active', mode === 'audio');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function getInitials(name) {
+      return (name || '?').trim().slice(0, 2).toUpperCase();
+    }
+
+    // Düşük Gecikmeli Ses ve Hafif Video Yakalama
+    async function initLocalMedia(wantVideo) {
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      };
+
+      const videoConstraints = {
+        width: { ideal: 640, max: 854 },
+        height: { ideal: 360, max: 480 },
+        frameRate: { ideal: 18, max: 24 }
+      };
+
+      if (wantVideo) {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: audioConstraints,
+            video: videoConstraints
+          });
+          isCamOn = true;
+          return;
+        } catch (err) {
+          console.warn('Kamera açılamadı, ses moduna geçiliyor:', err);
+          showToast('Kamera bulunamadı veya izin verilmedi; ses modunda bağlanılıyor.');
+        }
+      }
+
+      // Sadece Ses (Webcamsiz PC'ler ve Oyun Modu için)
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: audioConstraints,
+        video: false
+      });
+      isCamOn = false;
+    }
+
+    // Odaya Katıl
+    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnJoinRoom');
+      myNickname = document.getElementById('nicknameInput').value.trim();
+      roomName = document.getElementById('roomInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      roomPin = document.getElementById('pinInput').value.trim();
+
+      if (!myNickname || !roomName) return;
+      localStorage.setItem('starmeet_nickname', myNickname);
+
+      btn.disabled = true;
+      btn.textContent = 'Mikrofon & Kanal Hazırlanıyor...';
+
+      try {
+        await initLocalMedia(startMode === 'video');
+        isGameAudioOnly = (startMode === 'audio');
+
+        // Yerel Video & HUD Güncelle
+        const localVideo = document.getElementById('video-local');
+        localVideo.srcObject = localStream;
+        document.getElementById('name-local').textContent = `${myNickname} (Sen)`;
+        document.getElementById('initials-local').textContent = getInitials(myNickname);
+        updateLocalHud();
+        setupSpeakingDetector(localStream, 'card-local');
+
+        // Supabase Realtime Kanalına Bağlan
+        const topic = roomPin ? `starmeet:${roomName}:${roomPin}` : `starmeet:${roomName}`;
+        channel = supabaseClient.channel(topic, {
+          config: {
+            broadcast: { self: false },
+            presence: { key: myPeerId }
+          }
+        });
+
+        channel
+          .on('presence', { event: 'sync' }, () => {
+            const state = channel.presenceState();
+            syncPeersFromPresence(state);
+          })
+          .on('presence', { event: 'join' }, ({ key, newPresences }) => {
+            if (key !== myPeerId && newPresences && newPresences[0]) {
+              showToast(`Additional Pylon Constructed — ${newPresences[0].nickname} kanala katıldı!`);
+            }
+          })
+          .on('presence', { event: 'leave' }, ({ key, leftPresences }) => {
+            if (key !== myPeerId) {
+              const leftName = leftPresences?.[0]?.nickname || 'Bir oyuncu';
+              showToast(`${leftName} kanaldan ayrıldı.`);
+              removePeer(key);
+            }
+          })
+          .on('broadcast', { event: 'signal' }, async ({ payload }) => {
+            if (!payload || payload.to !== myPeerId) return;
+            await handleSignal(payload);
+          })
+          .on('broadcast', { event: 'media-state' }, ({ payload }) => {
+            if (!payload || payload.from === myPeerId) return;
+            updateRemotePeerHud(payload.from, payload);
+          });
+
+        channel.subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            await channel.track({
+              peerId: myPeerId,
+              nickname: myNickname,
+              camOn: isCamOn && !isGameAudioOnly,
+              micOn: isMicOn
+            });
+
+            // Arayüzü Oda Görünümüne Geçir
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('roomScreen').classList.add('active');
+            document.getElementById('controlDock').classList.add('active');
+            document.getElementById('roomStatusBar').classList.add('active');
+            document.getElementById('activeRoomLabel').textContent = roomName;
+            startCallTimer();
+          }
+        });
+      } catch (err) {
+        console.error('Odaya giriş hatası:', err);
+        alert('Mikrofona erişilemedi. Lütfen tarayıcı adres çubuğundan mikrofon izni verip tekrar deneyin.');
+        btn.disabled = false;
+        btn.textContent = 'Kanala Giriş Yap';
+      }
+    });
+
+    // Odadaki Oyuncuları Eşitle
+    function syncPeersFromPresence(state) {
+      const activeIds = new Set(Object.keys(state));
+
+      // Ayrılanları temizle
+      Object.keys(peers).forEach((id) => {
+        if (!activeIds.has(id)) removePeer(id);
+      });
+
+      // Yeni katılanlarla P2P kur
+      activeIds.forEach((remoteId) => {
+        if (remoteId === myPeerId) return;
+        const meta = state[remoteId]?.[0] || { nickname: 'Oyuncu', camOn: false, micOn: true };
+        if (!peers[remoteId]) {
+          createPeerConnection(remoteId, meta);
+        } else {
+          updateRemotePeerHud(remoteId, meta);
+        }
+      });
+    }
+
+    // WebRTC P2P Bağlantısı Oluştur
+    function createPeerConnection(remoteId, meta) {
+      const pc = new RTCPeerConnection(ICE_SERVERS);
+      const peerObj = {
+        pc,
+        meta,
+        iceQueue: [],
+        makingOffer: false,
+        videoTransceiver: null
+      };
+      peers[remoteId] = peerObj;
+      createRemoteCard(remoteId, meta);
+
+      // Ses izini ekle
+      const audioTrack = localStream.getAudioTracks()[0];
+      if (audioTrack) {
+        pc.addTrack(audioTrack, localStream);
+      }
+
+      // Video izini veya alıcı (recvonly) ekle
+      const activeVideoTrack = isScreenSharing
+        ? screenStream?.getVideoTracks()[0]
+        : localStream.getVideoTracks()[0];
+
+      if (activeVideoTrack) {
+        const sender = pc.addTrack(activeVideoTrack, isScreenSharing ? screenStream : localStream);
+        peerObj.videoTransceiver = pc.getTransceivers().find(t => t.sender === sender) || null;
+      } else {
+        peerObj.videoTransceiver = pc.addTransceiver('video', { direction: 'recvonly' });
+      }
+
+      // ICE Candidate Gönderimi
+      pc.onicecandidate = (event) => {
+        if (event.candidate && channel) {
+          channel.send({
+            type: 'broadcast',
+            event: 'signal',
+            payload: {
+              type: 'ice',
+              from: myPeerId,
+              to: remoteId,
+              candidate: event.candidate
+            }
+          });
+        }
+      };
+
+      // Karşı Taraftan Gelen Ses / Görüntü Akışı
+      pc.ontrack = (event) => {
+        const videoEl = document.getElementById(`video-${remoteId}`);
+        if (!videoEl) return;
+        if (event.streams && event.streams[0]) {
+          videoEl.srcObject = event.streams[0];
+        } else {
+          if (!videoEl.srcObject) videoEl.srcObject = new MediaStream();
+          videoEl.srcObject.addTrack(event.track);
+        }
+
+        if (event.track.kind === 'audio' && videoEl.srcObject) {
+          setupSpeakingDetector(videoEl.srcObject, `card-${remoteId}`);
+        }
+        if (event.track.kind === 'video') {
+          event.track.onmute = () => updateRemotePeerHud(remoteId, { camOn: false });
+          event.track.onunmute = () => updateRemotePeerHud(remoteId, { camOn: true });
+        }
+      };
+
+      // Bağlantı Durumu Göstergesi
+      pc.onconnectionstatechange = () => {
+        const badge = document.getElementById(`conn-${remoteId}`);
+        if (!badge) return;
+        const st = pc.connectionState;
+        if (st === 'connected') {
+          badge.textContent = 'P2P Bağlı';
+          badge.className = 'conn-badge connected';
+        } else if (st === 'connecting' || st === 'new') {
+          badge.textContent = 'Bağlanıyor...';
+          badge.className = 'conn-badge warn';
+        } else if (st === 'disconnected' || st === 'failed') {
+          badge.textContent = 'Yeniden Bağlanıyor';
+          badge.className = 'conn-badge warn';
+        }
+      };
+
+      // Deterministik Teklif Başlatıcı (Offer Glare Önleyici)
+      if (myPeerId < remoteId) {
+        sendOffer(remoteId);
+      }
+
+      return peerObj;
+    }
+
+    async function sendOffer(remoteId) {
+      const peerObj = peers[remoteId];
+      if (!peerObj || peerObj.makingOffer) return;
+      try {
+        peerObj.makingOffer = true;
+        const offer = await peerObj.pc.createOffer();
+        await peerObj.pc.setLocalDescription(offer);
+        channel.send({
+          type: 'broadcast',
+          event: 'signal',
+          payload: {
+            type: 'offer',
+            from: myPeerId,
+            to: remoteId,
+            sdp: peerObj.pc.localDescription,
+            meta: {
+              nickname: myNickname,
+              camOn: (isCamOn && !isGameAudioOnly) || isScreenSharing,
+              micOn: isMicOn
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Offer oluşturma hatası:', err);
+      } finally {
+        peerObj.makingOffer = false;
+      }
+    }
+
+    async function handleSignal(payload) {
+      const { type, from, sdp, candidate, meta } = payload;
+      let peerObj = peers[from];
+      if (!peerObj) {
+        peerObj = createPeerConnection(from, meta || { nickname: 'Oyuncu', camOn: false, micOn: true });
+      }
+      if (meta) updateRemotePeerHud(from, meta);
+
+      const pc = peerObj.pc;
+
+      try {
+        if (type === 'offer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+          await flushIceQueue(peerObj);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          channel.send({
+            type: 'broadcast',
+            event: 'signal',
+            payload: {
+              type: 'answer',
+              from: myPeerId,
+              to: from,
+              sdp: pc.localDescription,
+              meta: {
+                nickname: myNickname,
+                camOn: (isCamOn && !isGameAudioOnly) || isScreenSharing,
+                micOn: isMicOn
+              }
+            }
+          });
+        } else if (type === 'answer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+          await flushIceQueue(peerObj);
+        } else if (type === 'ice' && candidate) {
+          if (pc.remoteDescription && pc.remoteDescription.type) {
+            await pc.addIceCandidate(new RTCIceCandidate(candidate));
+          } else {
+            peerObj.iceQueue.push(candidate);
+          }
+        }
+      } catch (err) {
+        console.error('Sinyal işleme hatası:', err);
+      }
+    }
+
+    async function flushIceQueue(peerObj) {
+      while (peerObj.iceQueue.length > 0) {
+        const c = peerObj.iceQueue.shift();
+        try {
+          await peerObj.pc.addIceCandidate(new RTCIceCandidate(c));
+        } catch (e) {
+          console.warn('ICE ekleme uyarısı:', e);
+        }
+      }
+    }
+
+    // Uzak Oyuncu Kartı Oluşturma & Güncelleme
+    function createRemoteCard(remoteId, meta) {
+      if (document.getElementById(`card-${remoteId}`)) return;
+      const grid = document.getElementById('videoGrid');
+      const card = document.createElement('div');
+      card.className = 'peer-card';
+      card.id = `card-${remoteId}`;
+
+      const name = meta?.nickname || 'Oyuncu';
+      const camVisible = Boolean(meta?.camOn);
+
+      card.innerHTML = `
+        <video id="video-${remoteId}" autoplay playsinline></video>
+        <div class="avatar-overlay ${camVisible ? 'hidden' : ''}" id="avatar-${remoteId}">
+          <div class="avatar-circle">${getInitials(name)}</div>
+          <span class="avatar-status-text" id="status-text-${remoteId}">Kamera Kapalı</span>
+        </div>
+        <div class="peer-hud-bottom">
+          <div class="peer-name-tag">
+            <span id="name-${remoteId}">${escapeHtml(name)}</span>
+          </div>
+          <span class="conn-badge warn" id="conn-${remoteId}">Bağlanıyor...</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+
+    function updateRemotePeerHud(remoteId, meta) {
+      const peerObj = peers[remoteId];
+      if (peerObj && meta) {
+        peerObj.meta = { ...peerObj.meta, ...meta };
+      }
+      const m = peerObj ? peerObj.meta : meta;
+      if (!m) return;
+
+      const nameEl = document.getElementById(`name-${remoteId}`);
+      if (nameEl && m.nickname) nameEl.textContent = m.nickname;
+
+      const avatarEl = document.getElementById(`avatar-${remoteId}`);
+      if (avatarEl && typeof m.camOn === 'boolean') {
+        avatarEl.classList.toggle('hidden', m.camOn);
+      }
+    }
+
+    function removePeer(remoteId) {
+      const peerObj = peers[remoteId];
+      if (peerObj) {
+        try { peerObj.pc.close(); } catch (_) {}
+        delete peers[remoteId];
+      }
+      const card = document.getElementById(`card-${remoteId}`);
+      if (card) card.remove();
+    }
+
+    // Mikrofon Aç / Kapat
+    function toggleMic() {
+      if (pushToTalkEnabled) {
+        showToast(`Bas-Konuş aktif (${pttKeyLabel} tuşuna basılı tut).`);
+        return;
+      }
+      isMicOn = !isMicOn;
+      setAudioTracksEnabled(isMicOn);
+      updateLocalHud();
+      broadcastMediaState();
+    }
+
+    function setAudioTracksEnabled(enabled) {
+      if (!localStream) return;
+      localStream.getAudioTracks().forEach(t => { t.enabled = enabled; });
+    }
+
+    // Kamera Aç / Kapat
+    async function toggleCamera() {
+      if (isScreenSharing) {
+        showToast('Önce ekran paylaşımını durdurun.');
+        return;
+      }
+
+      if (isGameAudioOnly) {
+        isGameAudioOnly = false;
+      }
+
+      const existingVideo = localStream.getVideoTracks()[0];
+      if (existingVideo) {
+        isCamOn = !isCamOn;
+        existingVideo.enabled = isCamOn;
+      } else {
+        // Odaya ses modunda girildiyse kamerayı sonradan aç
+        try {
+          const camStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640, max: 854 }, height: { ideal: 360, max: 480 }, frameRate: { ideal: 18, max: 24 } }
+          });
+          const newTrack = camStream.getVideoTracks()[0];
+          localStream.addTrack(newTrack);
+          document.getElementById('video-local').srcObject = localStream;
+          isCamOn = true;
+          await replaceOutgoingVideoTrack(newTrack);
+        } catch (err) {
+          showToast('Kamera başlatılamadı.');
+          return;
+        }
+      }
+
+      updateLocalHud();
+      broadcastMediaState();
+    }
+
+    // Oyun Modu (Maç Sırasında Görüntüyü Durdurup CPU/GPU Tasarrufu Sağlar)
+    function toggleGameAudioOnlyMode() {
+      isGameAudioOnly = !isGameAudioOnly;
+
+      const videoTrack = localStream?.getVideoTracks()[0];
+      if (videoTrack && !isScreenSharing) {
+        videoTrack.enabled = !isGameAudioOnly && isCamOn;
+      }
+
+      // Gelen uzak videoları da duraklatarak ekran kartı çözme yükünü sıfırla
+      Object.keys(peers).forEach((remoteId) => {
+        const vid = document.getElementById(`video-${remoteId}`);
+        if (vid && vid.srcObject) {
+          vid.srcObject.getVideoTracks().forEach(t => { t.enabled = !isGameAudioOnly; });
+        }
+      });
+
+      document.getElementById('gameModeBanner').classList.toggle('active', isGameAudioOnly);
+      updateLocalHud();
+      broadcastMediaState();
+      showToast(isGameAudioOnly ? 'Oyun Modu Açık: Görüntü durduruldu, tam FPS!' : 'Oyun Modu Kapatıldı.');
+    }
+
+    // Bas-Konuş (Push-to-Talk)
+    function togglePushToTalk() {
+      pushToTalkEnabled = !pushToTalkEnabled;
+      if (pushToTalkEnabled) {
+        isMicOn = false;
+        setAudioTracksEnabled(false);
+        showToast(`Bas-Konuş Aktif: Konuşmak için [${pttKeyLabel}] tuşuna basılı tutun.`);
+      } else {
+        isMicOn = true;
+        setAudioTracksEnabled(true);
+        showToast('Bas-Konuş Kapatıldı: Mikrofon sürekli açık.');
+      }
+      updateLocalHud();
+      broadcastMediaState();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!pushToTalkEnabled || e.code !== pttKey || isPttPressed) return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      isPttPressed = true;
+      isMicOn = true;
+      setAudioTracksEnabled(true);
+      updateLocalHud();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (!pushToTalkEnabled || e.code !== pttKey) return;
+      isPttPressed = false;
+      isMicOn = false;
+      setAudioTracksEnabled(false);
+      updateLocalHud();
+    });
+
+    // Ekran Paylaşımı (Replay & Build Order Gösterimi)
+    async function toggleScreenShare() {
+      if (isScreenSharing) {
+        await stopScreenShare();
+        return;
+      }
+
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: { ideal: 20, max: 30 } },
+          audio: false
+        });
+        const screenTrack = screenStream.getVideoTracks()[0];
+        isScreenSharing = true;
+
+        const localVid = document.getElementById('video-local');
+        localVid.classList.remove('mirror');
+        localVid.srcObject = screenStream;
+
+        await replaceOutgoingVideoTrack(screenTrack);
+        screenTrack.onended = () => stopScreenShare();
+
+        updateLocalHud();
+        broadcastMediaState();
+        showToast('Ekran paylaşımı başlatıldı.');
+      } catch (err) {
+        console.warn('Ekran paylaşımı iptal edildi:', err);
+      }
+    }
+
+    async function stopScreenShare() {
+      if (!isScreenSharing) return;
+      isScreenSharing = false;
+      if (screenStream) {
+        screenStream.getTracks().forEach(t => t.stop());
+        screenStream = null;
+      }
+
+      const localVid = document.getElementById('video-local');
+      localVid.classList.add('mirror');
+      localVid.srcObject = localStream;
+
+      const camTrack = localStream?.getVideoTracks()[0] || null;
+      if (camTrack) camTrack.enabled = isCamOn && !isGameAudioOnly;
+      await replaceOutgoingVideoTrack(camTrack);
+
+      updateLocalHud();
+      broadcastMediaState();
+      showToast('Ekran paylaşımı durduruldu.');
+    }
+
+    async function replaceOutgoingVideoTrack(newTrack) {
+      const promises = Object.entries(peers).map(async ([remoteId, peerObj]) => {
+        const pc = peerObj.pc;
+        let vt = peerObj.videoTransceiver || pc.getTransceivers().find(t => t.receiver?.track?.kind === 'video');
+
+        if (vt) {
+          if (newTrack && vt.direction === 'recvonly') {
+            vt.direction = 'sendrecv';
+            await vt.sender.replaceTrack(newTrack);
+            if (myPeerId < remoteId) await sendOffer(remoteId);
+          } else {
+            await vt.sender.replaceTrack(newTrack);
+          }
+        } else if (newTrack) {
+          const sender = pc.addTrack(newTrack, isScreenSharing ? screenStream : localStream);
+          peerObj.videoTransceiver = pc.getTransceivers().find(t => t.sender === sender) || null;
+          if (myPeerId < remoteId) await sendOffer(remoteId);
+        }
+      });
+      await Promise.all(promises);
+    }
+
+    function updateLocalHud() {
+      const showVideo = (isCamOn && !isGameAudioOnly) || isScreenSharing;
+      document.getElementById('avatar-local').classList.toggle('hidden', showVideo);
+      document.getElementById('status-text-local').textContent = isGameAudioOnly
+        ? 'Oyun Modu (Sadece Ses)'
+        : 'Kamera Kapalı';
+
+      const btnMic = document.getElementById('btnMic');
+      btnMic.classList.toggle('off', !isMicOn);
+      document.getElementById('btnMicText').textContent = isMicOn ? 'Mikrofon Açık' : 'Mikrofon Kapalı';
+      document.getElementById('mic-badge-local').textContent = isMicOn ? 'Mikrofon Açık' : 'Sessizde';
+
+      const btnCam = document.getElementById('btnCam');
+      btnCam.classList.toggle('off', !isCamOn || isGameAudioOnly);
+      document.getElementById('btnCamText').textContent = (isCamOn && !isGameAudioOnly) ? 'Kamera Açık' : 'Kamera Kapalı';
+
+      const btnGame = document.getElementById('btnGameMode');
+      btnGame.classList.toggle('active-feature', isGameAudioOnly);
+      document.getElementById('btnGameModeText').textContent = isGameAudioOnly ? 'Oyun Modu: AÇIK' : 'Oyun Modu';
+
+      const btnPtt = document.getElementById('btnPtt');
+      btnPtt.classList.toggle('active-feature', pushToTalkEnabled);
+      document.getElementById('btnPttText').textContent = pushToTalkEnabled ? `Bas-Konuş [${pttKeyLabel}]` : 'Bas-Konuş: Kapalı';
+
+      const btnScreen = document.getElementById('btnScreen');
+      btnScreen.classList.toggle('active-feature', isScreenSharing);
+      document.getElementById('btnScreenText').textContent = isScreenSharing ? 'Paylaşımı Durdur' : 'Ekran Paylaş';
+    }
+
+    function broadcastMediaState() {
+      if (!channel) return;
+      const statePayload = {
+        from: myPeerId,
+        nickname: myNickname,
+        camOn: (isCamOn && !isGameAudioOnly) || isScreenSharing,
+        micOn: isMicOn
+      };
+      channel.send({
+        type: 'broadcast',
+        event: 'media-state',
+        payload: statePayload
+      });
+      channel.track({
+        peerId: myPeerId,
+        nickname: myNickname,
+        camOn: statePayload.camOn,
+        micOn: isMicOn
+      });
+    }
+
+    // Ses Aktivitesi Algılayıcı (Konuşan Oyuncunun Çerçevesi Parlar)
+    function setupSpeakingDetector(stream, cardId) {
+      try {
+        if (!stream || stream.getAudioTracks().length === 0) return;
+        if (!audioContext) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioContext = new AudioCtx();
+        }
+        const source = audioContext.createMediaStreamSource(stream);
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        const checkVolume = () => {
+          const card = document.getElementById(cardId);
+          if (!card) return;
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const avg = sum / data.length;
+          card.classList.toggle('speaking', avg > 18);
+          requestAnimationFrame(checkVolume);
+        };
+        requestAnimationFrame(checkVolume);
+      } catch (e) {
+        console.warn('Ses algılayıcı başlatılamadı:', e);
+      }
+    }
+
+    // Davet Linki Kopyala
+    function copyInviteLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', roomName);
+      navigator.clipboard.writeText(url.toString()).then(() => {
+        showToast('Kanal davet linki panoya kopyalandı!');
+      });
+    }
+
+    // Süre Sayacı (Sınırsız)
+    function startCallTimer() {
+      callStartTime = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const diff = Math.floor((Date.now() - callStartTime) / 1000);
+        const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+        const s = String(diff % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    // Kanaldan Çık
+    async function leaveRoom() {
+      clearInterval(timerInterval);
+      Object.keys(peers).forEach(removePeer);
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      if (screenStream) {
+        screenStream.getTracks().forEach(t => t.stop());
+        screenStream = null;
+      }
+      if (channel) {
+        await supabaseClient.removeChannel(channel);
+        channel = null;
+      }
+      window.location.reload();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
