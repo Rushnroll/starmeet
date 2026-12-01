@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>StarMeet HD — Tactical Squad Video & Voice</title>
   <meta name="theme-color" content="#070b14">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
@@ -111,6 +114,12 @@
       border: 1px solid rgba(16, 185, 129, 0.4);
       color: #6ee7b7;
       letter-spacing: 0.03em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .room-status-bar {
@@ -757,17 +766,28 @@
       </div>
     </div>
 
-    <div class="room-status-bar" id="roomStatusBar">
-      <div class="status-pill">
-        <span class="pulse-dot"></span>
-        <span>Oda: <strong id="activeRoomLabel">-</strong></span>
-      </div>
-      <div class="status-pill">
-        <span>Süre: <strong id="callTimer">00:00:00</strong></span>
-      </div>
-      <button type="button" class="btn-top" onclick="copyInviteLink()">
-        Davet Linki
+    <div class="topbar-actions">
+      <button type="button" class="btn-top btn-install-pwa" id="btnInstallPwa" onclick="installPwaApp()" style="display: none;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Uygulamayı PC'ye Kur</span>
       </button>
+
+      <div class="room-status-bar" id="roomStatusBar">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>Oda: <strong id="activeRoomLabel">-</strong></span>
+        </div>
+        <div class="status-pill">
+          <span>Süre: <strong id="callTimer">00:00:00</strong></span>
+        </div>
+        <button type="button" class="btn-top" onclick="copyInviteLink()">
+          Davet Linki
+        </button>
+      </div>
     </div>
   </header>
 
@@ -1971,6 +1991,53 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    // PWA Kurulum & Service Worker Kaydı
+    let deferredInstallPrompt = null;
+
+    function isPwaInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updateInstallButtonVisibility() {
+      const btn = document.getElementById('btnInstallPwa');
+      if (!btn) return;
+      btn.style.display = (!isPwaInstalled() && deferredInstallPrompt) ? 'inline-flex' : 'none';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      if (isPwaInstalled()) return;
+      deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonVisibility();
+      showToast("StarMeet PC'ye kuruldu!");
+    });
+
+    window.matchMedia('(display-mode: standalone)').addEventListener?.('change', updateInstallButtonVisibility);
+
+    async function installPwaApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      updateInstallButtonVisibility();
+      if (outcome === 'accepted') {
+        showToast('StarMeet kurulumu başlatıldı.');
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      });
     }
   </script>
 </body>
