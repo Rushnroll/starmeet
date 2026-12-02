@@ -1,6 +1,14 @@
 const { app, BrowserWindow, session, desktopCapturer, dialog } = require('electron');
 const path = require('path');
 
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('enable-zero-copy');
+app.commandLine.appendSwitch('enable-accelerated-video-decode');
+app.commandLine.appendSwitch('enable-accelerated-video-encode');
+app.commandLine.appendSwitch('enable-features', 'PlatformHEVCDecoderSupport,VaapiVideoDecoder,MediaFoundationD3D11VideoCapture');
+
+
 app.setAppUserModelId('com.starmeet.app');
 
 function createWindow() {
