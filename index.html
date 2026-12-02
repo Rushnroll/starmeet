@@ -975,10 +975,18 @@
 
     const ICE_SERVERS = {
       iceServers: [
+        { urls: 'stun:stun.relay.metered.ca:80' },
         { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' }
+        {
+          urls: [
+            'turn:global.relay.metered.ca:80',
+            'turn:global.relay.metered.ca:80?transport=tcp',
+            'turn:global.relay.metered.ca:443',
+            'turns:global.relay.metered.ca:443?transport=tcp'
+          ],
+          username: '817ff2e610e3318432529f6d',
+          credential: 'INNrAo9XNSiUEeE9'
+        }
       ]
     };
 
@@ -2044,6 +2052,37 @@
         }).catch(() => {});
       });
     }
+  
+    setInterval(async () => {
+      if (typeof peers === 'undefined') return;
+      for (const [id, peerObj] of Object.entries(peers)) {
+        const pc = peerObj.pc;
+        if (!pc || pc.connectionState !== 'connected') continue;
+        try {
+          const stats = await pc.getStats();
+          let rtt = 0;
+          stats.forEach(report => {
+            if (report.type === 'candidate-pair' && report.state === 'succeeded' && report.currentRoundTripTime) {
+              rtt = report.currentRoundTripTime * 1000;
+            }
+          });
+          const videoSender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+          if (videoSender) {
+            const params = videoSender.getParameters();
+            if (params.encodings && params.encodings[0]) {
+              const baseCap = (typeof isScreenSharing !== 'undefined' && isScreenSharing) ? 14000000 : 10000000;
+              const targetBitrate = rtt > 180 ? 3000000 : (rtt > 90 ? 6000000 : baseCap);
+              if (params.encodings[0].maxBitrate !== targetBitrate) {
+                params.encodings[0].maxBitrate = targetBitrate;
+                params.degradationPreference = 'maintain-resolution';
+                await videoSender.setParameters(params);
+              }
+            }
+          }
+        } catch (_) {}
+      }
+    }, 4000);
+
   </script>
 </body>
 </html>
