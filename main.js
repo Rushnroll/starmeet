@@ -1,15 +1,15 @@
 const { app, BrowserWindow, session, desktopCapturer, dialog } = require('electron');
 const path = require('path');
 
+app.setAppUserModelId('com.starmeet.app');
+
+// GPU Donanım Hızlandırma ve Zero-Copy Video Bayrakları
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('enable-zero-copy');
 app.commandLine.appendSwitch('enable-accelerated-video-decode');
 app.commandLine.appendSwitch('enable-accelerated-video-encode');
 app.commandLine.appendSwitch('enable-features', 'PlatformHEVCDecoderSupport,VaapiVideoDecoder,MediaFoundationD3D11VideoCapture');
-
-
-app.setAppUserModelId('com.starmeet.app');
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -20,16 +20,19 @@ function createWindow() {
     icon: path.join(__dirname, 'icon.ico'),
     webPreferences: {
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      backgroundThrottling: false
     }
   });
 
+  const allowedPermissions = ['media', 'display-capture', 'mediaKeySystem', 'fullscreen', 'clipboard-read', 'clipboard-sanitized-write'];
+
+  session.defaultSession.setPermissionCheckHandler((webContents, permission) => {
+    return allowedPermissions.includes(permission);
+  });
+
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
-    if (['media', 'display-capture', 'mediaKeySystem', 'fullscreen'].includes(permission)) {
-      callback(true);
-    } else {
-      callback(false);
-    }
+    callback(allowedPermissions.includes(permission));
   });
 
   if (session.defaultSession.setDisplayMediaRequestHandler) {
@@ -57,13 +60,13 @@ app.whenReady().then(() => {
         dialog.showMessageBox({
           type: 'info',
           title: 'StarMeet Güncellemesi Hazır',
-          message: 'Yeni sürüm indirildi. Uygulamayı şimdi yeniden başlatıp güncellemek ister misiniz?',
+          message: 'Yeni sürüm (v1.0.1+) indirildi. Şimdi yeniden başlatıp güncellemek ister misiniz?',
           buttons: ['Şimdi Güncelle', 'Sonra']
         }).then((res) => {
           if (res.response === 0) autoUpdater.quitAndInstall();
         });
       });
-    } catch (e) {}
+    } catch (_) {}
   }
 });
 
