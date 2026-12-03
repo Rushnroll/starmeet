@@ -2,6 +2,19 @@
   const isElectron = navigator.userAgent.includes("Electron");
   if (!isElectron) return;
 
+  document.documentElement.classList.add("sm-desktop");
+  const cleanTopRight = () => {
+    const hdr = document.querySelector("header");
+    if (hdr) {
+      Array.from(hdr.children).forEach((el, idx) => {
+        if (idx > 0) el.style.setProperty("display", "none", "important");
+      });
+    }
+  };
+  cleanTopRight();
+  setTimeout(cleanTopRight, 500);
+
+
   const style = document.createElement("style");
   style.textContent = `
     #sm-upd-backdrop { position:fixed; inset:0; background:rgba(4,8,18,0.82); backdrop-filter:blur(6px); z-index:100000; display:none; align-items:center; justify-content:center; font-family:system-ui,-apple-system,sans-serif; color:#f1f5f9; }
