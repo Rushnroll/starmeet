@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>StarMeet HD — Tactical Squad Video & Voice</title>
+  <title>StarMeet HD â€” Tactical Squad Video & Voice</title>
   <meta name="theme-color" content="#070b14">
   <link rel="manifest" href="/manifest.json">
   
@@ -400,7 +400,7 @@
       margin: 0 auto;
     }
 
-    /* Spotlight / Sabitlenmiş (Pinned) Görünüm */
+    /* Spotlight / SabitlenmiÅŸ (Pinned) GÃ¶rÃ¼nÃ¼m */
     .video-grid.has-pinned {
       grid-template-columns: 1fr 310px;
       grid-template-rows: repeat(3, 1fr);
@@ -764,7 +764,7 @@
       <div class="brand-emblem" style="padding:0;overflow:hidden;border:none;"><img src="/icon-192.png" alt="StarMeet" style="width:100%;height:100%;object-fit:cover;"></div>
       <div class="brand-title">
         <h1 class="hud-font">StarMeet</h1>
-        <span class="hd-tag">4K Ultra HD • 128 kbps Stereo • Süresiz</span>
+        <span class="hd-tag">4K Ultra HD â€¢ 128 kbps Stereo â€¢ SÃ¼resiz</span>
       </div>
     </div>
 
@@ -775,7 +775,7 @@
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
-        <span>Uygulamayı PC'ye Kur</span>
+        <span>UygulamayÄ± PC'ye Kur</span>
       </button>
 
       <div class="room-status-bar" id="roomStatusBar">
@@ -784,7 +784,7 @@
           <span>Oda: <strong id="activeRoomLabel">-</strong></span>
         </div>
         <div class="status-pill">
-          <span>Süre: <strong id="callTimer">00:00:00</strong></span>
+          <span>SÃ¼re: <strong id="callTimer">00:00:00</strong></span>
         </div>
         <button type="button" class="btn-top" onclick="copyInviteLink()">
           Davet Linki
@@ -792,7 +792,7 @@
       </div>
     </div>
   
-    <a id="downloadExeBtn" href="https://github.com/Rushnroll/starmeet/releases/latest/download/StarMeet-Setup.exe" target="_blank" class="btn-top" style="text-decoration:none;">Uygulamayı PC'ye Kur (.exe)</a>
+    <a id="downloadExeBtn" href="https://github.com/Rushnroll/starmeet/releases/latest/download/StarMeet-Setup.exe" target="_blank" class="btn-top" style="text-decoration:none;">UygulamayÄ± PC'ye Kur (.exe)</a>
     <script>if(navigator.userAgent.includes('Electron')){document.getElementById('downloadExeBtn').style.display='none';}</script>
   </header>
 
@@ -803,14 +803,14 @@
         <div class="preview-video-wrap">
           <video id="previewVideo" autoplay muted playsinline></video>
           <div class="preview-overlay" id="previewOverlay">
-            <span>Kamera önizlemesi hazırlanıyor...</span>
+            <span>Kamera Ã¶nizlemesi hazÄ±rlanÄ±yor...</span>
           </div>
           <div class="preview-controls">
             <button type="button" class="ctrl-btn" id="preMicBtn" onclick="togglePreMic()">
-              <span id="preMicText">Mikrofon Açık</span>
+              <span id="preMicText">Mikrofon AÃ§Ä±k</span>
             </button>
             <button type="button" class="ctrl-btn" id="preCamBtn" onclick="togglePreCam()">
-              <span id="preCamText">Kamera Açık</span>
+              <span id="preCamText">Kamera AÃ§Ä±k</span>
             </button>
           </div>
         </div>
@@ -828,34 +828,34 @@
             <select id="preCameraSelect" class="form-control" onchange="onDeviceSelectionChanged('video', this.value)"></select>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="preMicSelect">Kulaklık Mikrofonu</label>
+            <label for="preMicSelect">KulaklÄ±k Mikrofonu</label>
             <select id="preMicSelect" class="form-control" onchange="onDeviceSelectionChanged('audio', this.value)"></select>
           </div>
         </div>
       </div>
 
       <div class="lobby-form-side">
-        <h2 class="hud-font">Takım Odasına Katıl</h2>
-        <p>Süre sınırı olmadan tam kalite görüntülü ve kesintisiz sesli sohbet başlatın.</p>
+        <h2 class="hud-font">TakÄ±m OdasÄ±na KatÄ±l</h2>
+        <p>SÃ¼re sÄ±nÄ±rÄ± olmadan tam kalite gÃ¶rÃ¼ntÃ¼lÃ¼ ve kesintisiz sesli sohbet baÅŸlatÄ±n.</p>
 
         <form id="joinForm">
           <div class="form-group">
-            <label for="nicknameInput">Adın / Nickname</label>
-            <input type="text" id="nicknameInput" class="form-control" placeholder="Örn: Umut" maxlength="24" required>
+            <label for="nicknameInput">AdÄ±n / Nickname</label>
+            <input type="text" id="nicknameInput" class="form-control" placeholder="Ã–rn: Umut" maxlength="24" required>
           </div>
 
           <div class="form-group">
-            <label for="roomInput">Oda Adı</label>
-            <input type="text" id="roomInput" class="form-control" value="starcraft-squad" placeholder="Örn: starcraft-squad" maxlength="32" required>
+            <label for="roomInput">Oda AdÄ±</label>
+            <input type="text" id="roomInput" class="form-control" value="starcraft-squad" placeholder="Ã–rn: starcraft-squad" maxlength="32" required>
           </div>
 
           <div class="form-group">
-            <label for="pinInput">Oda Şifresi (İsteğe Bağlı)</label>
-            <input type="password" id="pinInput" class="form-control" placeholder="Ekip şifresi" maxlength="24">
+            <label for="pinInput">Oda Åifresi (Ä°steÄŸe BaÄŸlÄ±)</label>
+            <input type="password" id="pinInput" class="form-control" placeholder="Ekip ÅŸifresi" maxlength="24">
           </div>
 
           <button type="submit" class="btn-join" id="btnJoinRoom">
-            Odaya Katıl
+            Odaya KatÄ±l
           </button>
         </form>
       </div>
@@ -879,7 +879,7 @@
             <span id="name-local">Sen</span>
             <span class="muted-pill" id="muted-local" style="display: none;">(Sessizde)</span>
           </div>
-          <span class="conn-badge connected" id="quality-badge-local">4K Ultra HD • Hazır</span>
+          <span class="conn-badge connected" id="quality-badge-local">4K Ultra HD â€¢ HazÄ±r</span>
         </div>
       </div>
     </div>
@@ -893,7 +893,7 @@
         <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
         <line x1="12" y1="19" x2="12" y2="23"></line>
       </svg>
-      <span id="btnMicText">Mikrofon Açık</span>
+      <span id="btnMicText">Mikrofon AÃ§Ä±k</span>
     </button>
 
     <button type="button" class="ctrl-btn" id="btnCam" onclick="toggleCamera()">
@@ -901,7 +901,7 @@
         <polygon points="23 7 16 12 23 17 23 7"></polygon>
         <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
       </svg>
-      <span id="btnCamText">Kamera Açık</span>
+      <span id="btnCamText">Kamera AÃ§Ä±k</span>
     </button>
 
     <button type="button" class="ctrl-btn" id="btnScreen" onclick="toggleScreenShare()">
@@ -910,7 +910,7 @@
         <line x1="8" y1="21" x2="16" y2="21"></line>
         <line x1="12" y1="17" x2="12" y2="21"></line>
       </svg>
-      <span id="btnScreenText">Ekran Paylaş</span>
+      <span id="btnScreenText">Ekran PaylaÅŸ</span>
     </button>
 
     <button type="button" class="ctrl-btn" onclick="openDeviceModal()">
@@ -927,7 +927,7 @@
         <polyline points="16 17 21 12 16 7"></polyline>
         <line x1="21" y1="12" x2="9" y2="12"></line>
       </svg>
-      <span>Ayrıl</span>
+      <span>AyrÄ±l</span>
     </button>
   </div>
 
@@ -935,7 +935,7 @@
   <div class="modal-backdrop" id="deviceModal" onclick="if(event.target===this) closeDeviceModal()">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Ses & Kamera Cihazları</h3>
+        <h3>Ses & Kamera CihazlarÄ±</h3>
         <button type="button" class="btn-top" onclick="closeDeviceModal()">Kapat</button>
       </div>
 
@@ -945,23 +945,23 @@
       </div>
 
       <div class="form-group">
-        <label for="modalMicSelect">Kulaklık Mikrofonu</label>
+        <label for="modalMicSelect">KulaklÄ±k Mikrofonu</label>
         <select id="modalMicSelect" class="form-control" onchange="onDeviceSelectionChanged('audio', this.value)"></select>
       </div>
 
       <div class="form-group">
-        <label for="modalSpeakerSelect">Kulaklık / Ses Çıkışı</label>
+        <label for="modalSpeakerSelect">KulaklÄ±k / Ses Ã‡Ä±kÄ±ÅŸÄ±</label>
         <select id="modalSpeakerSelect" class="form-control" onchange="onSpeakerChanged(this.value)"></select>
       </div>
 
       <label class="checkbox-row">
         <input type="checkbox" id="echoCancellationToggle" checked onchange="toggleAudioProcessing()">
-        <span>Yankı Engelleme (Echo Cancellation)</span>
+        <span>YankÄ± Engelleme (Echo Cancellation)</span>
       </label>
 
       <label class="checkbox-row">
         <input type="checkbox" id="noiseSuppressionToggle" checked onchange="toggleAudioProcessing()">
-        <span>Tarayıcı Gürültü Filtresi (Kulaklık kendi DSP'sini kullanıyorsa kapatabilirsiniz)</span>
+        <span>TarayÄ±cÄ± GÃ¼rÃ¼ltÃ¼ Filtresi (KulaklÄ±k kendi DSP'sini kullanÄ±yorsa kapatabilirsiniz)</span>
       </label>
     </div>
   </div>
@@ -1045,7 +1045,7 @@
       return (name || '?').trim().slice(0, 2).toUpperCase();
     }
 
-    // 4K Ultra HD Kademeli Kamera + 48kHz Stüdyo Ses Yakalama
+    // 4K Ultra HD Kademeli Kamera + 48kHz StÃ¼dyo Ses Yakalama
     async function startLocalMedia() {
       const audioConstraints = {
         deviceId: selectedAudioDeviceId ? { exact: selectedAudioDeviceId } : undefined,
@@ -1129,7 +1129,7 @@
       fillSelect('modalCameraSelect', cameras, 'Kamera');
       fillSelect('preMicSelect', mics, 'Mikrofon');
       fillSelect('modalMicSelect', mics, 'Mikrofon');
-      fillSelect('modalSpeakerSelect', speakers, 'Kulaklık / Hoparlör');
+      fillSelect('modalSpeakerSelect', speakers, 'KulaklÄ±k / HoparlÃ¶r');
 
       const activeVid = localStream?.getVideoTracks()[0]?.getSettings()?.deviceId;
       const activeAud = localStream?.getAudioTracks()[0]?.getSettings()?.deviceId;
@@ -1171,7 +1171,7 @@
         await replaceOutgoingTracks(newAudio, newVideo);
         updateLocalHud();
       }
-      showToast('Cihaz güncellendi.');
+      showToast('Cihaz gÃ¼ncellendi.');
     }
 
     async function toggleAudioProcessing() {
@@ -1190,7 +1190,7 @@
           } catch (_) {}
         }
       }
-      showToast('Kulaklık ses çıkışı güncellendi.');
+      showToast('KulaklÄ±k ses Ã§Ä±kÄ±ÅŸÄ± gÃ¼ncellendi.');
     }
 
     function togglePreMic() {
@@ -1198,7 +1198,7 @@
       localStream?.getAudioTracks().forEach(t => { t.enabled = isMicOn; });
       const btn = document.getElementById('preMicBtn');
       btn.classList.toggle('off', !isMicOn);
-      document.getElementById('preMicText').textContent = isMicOn ? 'Mikrofon Açık' : 'Mikrofon Kapalı';
+      document.getElementById('preMicText').textContent = isMicOn ? 'Mikrofon AÃ§Ä±k' : 'Mikrofon KapalÄ±';
     }
 
     function togglePreCam() {
@@ -1207,7 +1207,7 @@
       if (vTrack) vTrack.enabled = isCamOn;
       const btn = document.getElementById('preCamBtn');
       btn.classList.toggle('off', !isCamOn);
-      document.getElementById('preCamText').textContent = isCamOn ? 'Kamera Açık' : 'Kamera Kapalı';
+      document.getElementById('preCamText').textContent = isCamOn ? 'Kamera AÃ§Ä±k' : 'Kamera KapalÄ±';
       document.getElementById('previewOverlay').classList.toggle('hidden', Boolean(vTrack && isCamOn));
     }
 
@@ -1220,7 +1220,7 @@
       document.getElementById('deviceModal').classList.remove('open');
     }
 
-    // Odaya Katıl
+    // Odaya KatÄ±l
     document.getElementById('joinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('btnJoinRoom');
@@ -1236,7 +1236,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Bağlanıyor...';
+      btn.textContent = 'BaÄŸlanÄ±yor...';
 
       try {
         if (!localStream) await startLocalMedia();
@@ -1261,13 +1261,13 @@
           })
           .on('presence', { event: 'join' }, ({ key, newPresences }) => {
             if (key !== myPeerId && newPresences?.[0]) {
-              showToast(`${newPresences[0].nickname} odaya katıldı.`);
+              showToast(`${newPresences[0].nickname} odaya katÄ±ldÄ±.`);
             }
           })
           .on('presence', { event: 'leave' }, ({ key, leftPresences }) => {
             if (key !== myPeerId) {
               const leftName = leftPresences?.[0]?.nickname || 'Bir oyuncu';
-              showToast(`${leftName} odadan ayrıldı.`);
+              showToast(`${leftName} odadan ayrÄ±ldÄ±.`);
               removePeer(key);
             }
           })
@@ -1301,9 +1301,9 @@
           }
         });
       } catch (err) {
-        alert('Mikrofon veya kamera izni alınamadı. Tarayıcı adres çubuğundan izin verip tekrar deneyin.');
+        alert('Mikrofon veya kamera izni alÄ±namadÄ±. TarayÄ±cÄ± adres Ã§ubuÄŸundan izin verip tekrar deneyin.');
         btn.disabled = false;
-        btn.textContent = 'Odaya Katıl';
+        btn.textContent = 'Odaya KatÄ±l';
       }
     });
 
@@ -1327,7 +1327,7 @@
       updateGridCount();
     }
 
-    // SDP Üzerinden 128 kbps Stereo Opus Ses & 4K Video Bitrate Optimizasyonu
+    // SDP Ãœzerinden 128 kbps Stereo Opus Ses & 4K Video Bitrate Optimizasyonu
     function enhanceSdpQuality(sdp) {
       if (!sdp) return sdp;
       const lines = sdp.split('\r\n');
@@ -1508,14 +1508,14 @@
         if (!badge) return;
         const st = pc.connectionState;
         if (st === 'connected') {
-          badge.textContent = 'HD P2P Bağlı';
+          badge.textContent = 'HD P2P BaÄŸlÄ±';
           badge.className = 'conn-badge connected';
           applySenderBitrates(pc);
         } else if (st === 'connecting' || st === 'new') {
-          badge.textContent = 'Bağlanıyor...';
+          badge.textContent = 'BaÄŸlanÄ±yor...';
           badge.className = 'conn-badge warn';
         } else if (st === 'disconnected' || st === 'failed') {
-          badge.textContent = 'Yeniden Bağlanıyor';
+          badge.textContent = 'Yeniden BaÄŸlanÄ±yor';
           badge.className = 'conn-badge warn';
           try { pc.restartIce(); } catch (_) {}
         }
@@ -1549,7 +1549,7 @@
           }
         });
       } catch (err) {
-        console.error('Offer hatası:', err);
+        console.error('Offer hatasÄ±:', err);
       } finally {
         peerObj.makingOffer = false;
       }
@@ -1607,7 +1607,7 @@
           }
         }
       } catch (err) {
-        if (!peerObj.ignoreOffer) console.error('Sinyal hatası:', err);
+        if (!peerObj.ignoreOffer) console.error('Sinyal hatasÄ±:', err);
       }
     }
 
@@ -1648,7 +1648,7 @@
             <span id="name-${remoteId}">${escapeHtml(name)}</span>
             <span class="muted-pill" id="muted-${remoteId}" style="${meta?.micOn === false ? '' : 'display:none;'}">(Sessizde)</span>
           </div>
-          <span class="conn-badge warn" id="conn-${remoteId}">Bağlanıyor...</span>
+          <span class="conn-badge warn" id="conn-${remoteId}">BaÄŸlanÄ±yor...</span>
         </div>
       `;
       grid.appendChild(card);
@@ -1738,7 +1738,7 @@
         const isTarget = c.id === `card-${targetId}`;
         c.classList.toggle('pinned', isTarget);
         const b = c.querySelector('.btn-pin');
-        if (b) b.textContent = isTarget ? 'Sabitlemeyi Kaldır' : 'Sabitle';
+        if (b) b.textContent = isTarget ? 'Sabitlemeyi KaldÄ±r' : 'Sabitle';
       });
     }
 
@@ -1751,7 +1751,7 @@
 
     async function toggleCamera() {
       if (isScreenSharing) {
-        showToast('Önce ekran paylaşımını durdurun.');
+        showToast('Ã–nce ekran paylaÅŸÄ±mÄ±nÄ± durdurun.');
         return;
       }
 
@@ -1801,7 +1801,7 @@
         broadcastMediaState();
         const ss = screenTrack.getSettings ? screenTrack.getSettings() : {};
         const shareLabel = ss.height ? `${ss.height}p ${Math.round(ss.frameRate || 60)}FPS` : '4K 60FPS';
-        showToast(`${shareLabel} ekran paylaşımı başladı.`);
+        showToast(`${shareLabel} ekran paylaÅŸÄ±mÄ± baÅŸladÄ±.`);
       } catch (_) {}
     }
 
@@ -1825,7 +1825,7 @@
 
       updateLocalHud();
       broadcastMediaState();
-      showToast('Ekran paylaşımı durduruldu.');
+      showToast('Ekran paylaÅŸÄ±mÄ± durduruldu.');
     }
 
     async function replaceOutgoingTracks(newAudioTrack, newVideoTrack) {
@@ -1865,7 +1865,7 @@
         : localStream?.getVideoTracks()[0];
 
       if (!activeTrack || (!isScreenSharing && !isCamOn)) {
-        badge.textContent = 'Kamera Kapalı';
+        badge.textContent = 'Kamera KapalÄ±';
         badge.className = 'conn-badge warn';
         return;
       }
@@ -1876,10 +1876,10 @@
         const fps = Math.round(s.frameRate || 30);
         const tier = s.height >= 2160 ? '4K' : (s.height >= 1440 ? '2K' : 'HD');
         badge.textContent = isScreenSharing
-          ? `${s.height}p ${fps}fps • ${tier} Ekran`
-          : `${s.height}p ${fps}fps • ${tier}`;
+          ? `${s.height}p ${fps}fps â€¢ ${tier} Ekran`
+          : `${s.height}p ${fps}fps â€¢ ${tier}`;
       } else {
-        badge.textContent = isScreenSharing ? 'Ekran Paylaşımı • Canlı' : 'HD • Canlı';
+        badge.textContent = isScreenSharing ? 'Ekran PaylaÅŸÄ±mÄ± â€¢ CanlÄ±' : 'HD â€¢ CanlÄ±';
       }
     }
 
@@ -1889,16 +1889,16 @@
 
       const btnMic = document.getElementById('btnMic');
       btnMic.classList.toggle('off', !isMicOn);
-      document.getElementById('btnMicText').textContent = isMicOn ? 'Mikrofon Açık' : 'Mikrofon Kapalı';
+      document.getElementById('btnMicText').textContent = isMicOn ? 'Mikrofon AÃ§Ä±k' : 'Mikrofon KapalÄ±';
       document.getElementById('muted-local').style.display = isMicOn ? 'none' : 'inline';
 
       const btnCam = document.getElementById('btnCam');
       btnCam.classList.toggle('off', !isCamOn);
-      document.getElementById('btnCamText').textContent = isCamOn ? 'Kamera Açık' : 'Kamera Kapalı';
+      document.getElementById('btnCamText').textContent = isCamOn ? 'Kamera AÃ§Ä±k' : 'Kamera KapalÄ±';
 
       const btnScreen = document.getElementById('btnScreen');
       btnScreen.classList.toggle('active-share', isScreenSharing);
-      document.getElementById('btnScreenText').textContent = isScreenSharing ? 'Paylaşımı Durdur' : 'Ekran Paylaş';
+      document.getElementById('btnScreenText').textContent = isScreenSharing ? 'PaylaÅŸÄ±mÄ± Durdur' : 'Ekran PaylaÅŸ';
 
       updateLocalQualityBadge();
     }
@@ -1964,7 +1964,7 @@
       const url = new URL(window.location.href);
       url.searchParams.set('room', roomName);
       navigator.clipboard.writeText(url.toString()).then(() => {
-        showToast('Oda davet linki panoya kopyalandı!');
+        showToast('Oda davet linki panoya kopyalandÄ±!');
       });
     }
 
@@ -2006,7 +2006,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    // PWA Kurulum & Service Worker Kaydı
+    // PWA Kurulum & Service Worker KaydÄ±
     let deferredInstallPrompt = null;
 
     function isPwaInstalled() {
@@ -2041,7 +2041,7 @@
       deferredInstallPrompt = null;
       updateInstallButtonVisibility();
       if (outcome === 'accepted') {
-        showToast('StarMeet kurulumu başlatıldı.');
+        showToast('StarMeet kurulumu baÅŸlatÄ±ldÄ±.');
       }
     }
 
@@ -2084,5 +2084,6 @@
     }, 4000);
 
   </script>
+  <script src="/starmeet-db.js"></script>
 </body>
 </html>
