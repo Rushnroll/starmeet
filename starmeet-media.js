@@ -378,3 +378,4 @@
     setTimeout(() => { applyBtn.textContent = "Ayarları Kaydet ve Canlı Uygula"; }, 1800);
   };
 })();
+setTimeout(function(){ if(!document.getElementById('sm-ver-badge')){ var s=document.createElement('script'); s.src='starmeet-version.js?t='+Date.now(); document.body.appendChild(s); } }, 500);

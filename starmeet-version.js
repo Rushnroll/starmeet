@@ -1,4 +1,6 @@
 (function () {
+  if (document.getElementById("sm-ver-badge")) return;
+
   const FALLBACK_VERSION = "1.0.4";
   const REPO_API = "https://api.github.com/repos/Rushnroll/starmeet/releases/latest";
   const REPO_RELEASES_URL = "https://github.com/Rushnroll/starmeet/releases";
@@ -22,13 +24,13 @@
   }
 
   const style = document.createElement("style");
-  style.textContent = \
+  style.textContent = `
     #sm-ver-badge {
       position: fixed;
-      top: 18px;
-      right: 22px;
+      top: 46px;
+      right: 24px;
       z-index: 9989;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid #1e293b;
       color: #94a3b8;
       padding: 5px 11px;
@@ -42,7 +44,7 @@
       align-items: center;
       gap: 7px;
       transition: border-color 0.2s, color 0.2s, background 0.2s;
-      backdrop-filter: blur(6px);
+      -webkit-app-region: no-drag;
     }
     #sm-ver-badge:hover {
       border-color: #38bdf8;
@@ -50,7 +52,7 @@
     }
     #sm-ver-badge.has-update {
       border-color: #f59e0b;
-      background: rgba(120, 53, 15, 0.35);
+      background: rgba(120, 53, 15, 0.45);
       color: #fde68a;
     }
     .sm-ver-dot {
@@ -106,7 +108,7 @@
       font-size: 13px;
       cursor: pointer;
     }
-  \;
+  `;
   document.head.appendChild(style);
 
   const badge = document.createElement("button");
@@ -118,7 +120,7 @@
 
   const modal = document.createElement("div");
   modal.id = "sm-ver-modal";
-  modal.innerHTML = \
+  modal.innerHTML = `
     <div class="sm-ver-card">
       <h3 id="sm-vm-title">Sürüm Bilgisi</h3>
       <div id="sm-vm-sub" style="font-size:12.5px;color:#94a3b8;"></div>
@@ -128,7 +130,7 @@
         <button id="sm-vm-download" class="sm-ver-btn" style="background:#0284c7;color:#fff;display:none;">Güncellemeyi İndir</button>
       </div>
     </div>
-  \;
+  `;
   document.body.appendChild(modal);
 
   let latestRelease = null;
@@ -208,6 +210,6 @@
     modal.style.display = "none";
   };
 
-  setTimeout(() => checkUpdates(false), 1200);
+  setTimeout(() => checkUpdates(false), 1000);
   setInterval(() => checkUpdates(false), 30 * 60 * 1000);
 })();
