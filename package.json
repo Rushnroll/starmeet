@@ -1,6 +1,6 @@
 {
   "name": "starmeet",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "StarMeet 4K Squad Video & Voice",
   "main": "main.js",
   "scripts": {
@@ -26,15 +26,17 @@
       "package.json"
     ],
     "win": {
-      "target": "nsis",
-      "icon": "icon.ico"
+      "target": [
+        "nsis"
+      ],
+      "icon": "Logo.png"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "installerIcon": "icon.ico",
       "uninstallerIcon": "icon.ico",
-      "artifactName": "StarMeet-Setup.${ext}"
+      "artifactName": "StarMeet-Setup.exe"
     },
     "publish": [
       {
