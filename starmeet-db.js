@@ -1,4 +1,4 @@
-﻿(async function () {
+(async function () {
   const SUPABASE_URL = "https://zxaoiiwugsbreqmhueje.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_zYOQHXOLCA7G_QzsTNsTsg_DWzk26f2";
 
@@ -56,8 +56,8 @@
     .sm-btn-secondary { background:#1e293b; color:#cbd5e1; }
     #sm-chat-toggle { position:fixed; right:18px; bottom:18px; z-index:9990; background:#0f172a; color:#38bdf8; border:1px solid #0284c7; padding:10px 16px; border-radius:10px; font-weight:600; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,0.45); display:flex; align-items:center; gap:8px; }
     .sm-badge-dot { width:8px; height:8px; border-radius:50%; background:#f59e0b; display:none; }
-    #sm-irc-drawer { position:fixed; right:18px; bottom:66px; width:520px; max-width:94vw; height:530px; background:#0b1120; border:1px solid #1e293b; border-radius:12px; z-index:9991; display:none; flex-direction:column; box-shadow:0 16px 40px rgba(0,0,0,0.65); font-family:system-ui,sans-serif; color:#e2e8f0; }
-    .sm-irc-head { padding:10px 12px; background:#0f172a; border-bottom:1px solid #1e293b; display:flex; align-items:center; justify-content:space-between; gap:8px; border-radius:12px 12px 0 0; }
+    #sm-irc-drawer { position:fixed; right:18px; bottom:66px; width:540px; max-width:95vw; height:530px; background:#0b1120; border:1px solid #1e293b; border-radius:12px; z-index:9991; display:none; flex-direction:column; box-shadow:0 16px 40px rgba(0,0,0,0.65); font-family:system-ui,sans-serif; color:#e2e8f0; }
+    .sm-irc-head { padding:10px 12px; background:#0f172a; border-bottom:1px solid #1e293b; display:flex; align-items:center; justify-content:space-between; gap:6px; border-radius:12px 12px 0 0; }
     .sm-irc-tabs { display:flex; gap:5px; padding:6px 10px; background:#080d19; border-bottom:1px solid #1e293b; overflow-x:auto; }
     .sm-tab { background:#1e293b; color:#94a3b8; border:none; border-radius:6px; padding:4px 9px; font-size:11.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; }
     .sm-tab.active { background:#0284c7; color:#fff; }
@@ -85,6 +85,7 @@
     #sm-cmd-popup { position:absolute; bottom:50px; left:8px; right:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; display:none; flex-direction:column; max-height:190px; overflow-y:auto; z-index:9995; box-shadow:0 10px 25px rgba(0,0,0,0.7); }
     .sm-cmd-opt { padding:7px 10px; display:flex; justify-content:space-between; font-size:12px; cursor:pointer; border-bottom:1px solid #1e293b; }
     .sm-cmd-opt:hover { background:#1e293b; }
+    #sm-nick-modal { position:fixed; inset:0; background:rgba(7,11,20,0.85); z-index:100000; display:none; align-items:center; justify-content:center; font-family:system-ui,sans-serif; color:#e2e8f0; }
   `;
   document.head.appendChild(style);
 
@@ -112,6 +113,22 @@
   `;
   document.body.appendChild(authOverlay);
 
+  const nickModal = document.createElement("div");
+  nickModal.id = "sm-nick-modal";
+  nickModal.innerHTML = `
+    <div class="sm-auth-card">
+      <h2>Nickname Değiştir</h2>
+      <p>Odalarda ve sohbetlerde görünecek yeni takma adınızı yazın (3-20 karakter).</p>
+      <input id="sm-new-nick-in" class="sm-input" type="text" maxlength="20" placeholder="Yeni Nickname" />
+      <div id="sm-new-nick-err" style="color:#f87171;font-size:12px;min-height:18px;margin-bottom:6px;"></div>
+      <div class="sm-btn-row">
+        <button id="sm-cancel-nick-btn" class="sm-btn sm-btn-secondary">İptal</button>
+        <button id="sm-apply-nick-btn" class="sm-btn sm-btn-primary">Kaydet</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(nickModal);
+
   const toggleBtn = document.createElement("button");
   toggleBtn.id = "sm-chat-toggle";
   toggleBtn.innerHTML = `<span># Kanallar & Sohbet</span><span id="sm-unread-badge" class="sm-badge-dot"></span>`;
@@ -129,9 +146,10 @@
           <option value="busy">Oyunda</option>
         </select>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button id="sm-new-room-btn" style="background:#1e293b;color:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">+ Oda</button>
-        <button id="sm-logout-btn" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">Çıkış</button>
+      <div style="display:flex;gap:5px;">
+        <button id="sm-change-nick-btn" title="Takma Adını Değiştir" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11.5px;font-weight:600;">Nick Değiştir</button>
+        <button id="sm-new-room-btn" style="background:#1e293b;color:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11.5px;">+ Oda</button>
+        <button id="sm-logout-btn" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11.5px;">Çıkış</button>
       </div>
     </div>
     <div id="sm-irc-tabs" class="sm-irc-tabs"></div>
@@ -184,6 +202,14 @@
 
   function getDmRoomKey(uid1, uid2) {
     return "dm:" + [uid1, uid2].sort().join("_");
+  }
+
+  function syncMainRoomNick(nick) {
+    const mainNameInput = document.querySelector('input[placeholder*="Ad"], input[id*="name" i]');
+    if (mainNameInput) {
+      mainNameInput.value = nick;
+      mainNameInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   }
 
   function renderTabs() {
@@ -425,6 +451,66 @@
     }
   };
 
+  async function saveUniqueNickname(userId, desiredNick) {
+    const check = validateNick(desiredNick);
+    if (!check.ok) return check;
+    try {
+      const { data: taken } = await sb
+        .from("profiles")
+        .select("id")
+        .ilike("username", check.nick)
+        .neq("id", userId)
+        .maybeSingle();
+      if (taken) {
+        return { ok: false, msg: "Bu Nickname başka bir oyuncu tarafından kullanılıyor." };
+      }
+    } catch (_) {}
+
+    const { error: authErr } = await sb.auth.updateUser({ data: { username: check.nick } });
+    if (authErr) return { ok: false, msg: authErr.message };
+
+    try {
+      await sb.from("profiles").upsert({ id: userId, username: check.nick });
+    } catch (_) {}
+
+    return { ok: true, nick: check.nick };
+  }
+
+  async function applyNicknameChange(newNickRaw) {
+    const res = await saveUniqueNickname(currentUser.id, newNickRaw);
+    if (!res.ok) return res;
+    currentNick = res.nick;
+    syncMainRoomNick(currentNick);
+    if (lobbySub) {
+      await lobbySub.track({ userId: currentUser.id, nick: currentNick, status: userStatus, note: statusNote });
+    }
+    if (isDrawerOpen) {
+      appendLine({ msg_type: "system", content: `Takma adınız ${currentNick} olarak güncellendi.` });
+    }
+    return res;
+  }
+
+  document.getElementById("sm-change-nick-btn").onclick = () => {
+    document.getElementById("sm-new-nick-in").value = currentNick;
+    document.getElementById("sm-new-nick-err").textContent = "";
+    nickModal.style.display = "flex";
+    document.getElementById("sm-new-nick-in").focus();
+  };
+
+  document.getElementById("sm-cancel-nick-btn").onclick = () => {
+    nickModal.style.display = "none";
+  };
+
+  document.getElementById("sm-apply-nick-btn").onclick = async () => {
+    const errEl = document.getElementById("sm-new-nick-err");
+    const res = await applyNicknameChange(document.getElementById("sm-new-nick-in").value);
+    if (!res.ok) {
+      errEl.textContent = res.msg;
+      return;
+    }
+    nickModal.style.display = "none";
+  };
+
   ircInput.addEventListener("input", () => {
     const val = ircInput.value;
     if (val.startsWith("/") && !val.includes(" ")) {
@@ -459,23 +545,6 @@
       });
     }
   });
-
-  async function saveUniqueNickname(userId, desiredNick) {
-    const check = validateNick(desiredNick);
-    if (!check.ok) return check;
-    const { data: taken } = await sb
-      .from("profiles")
-      .select("id")
-      .ilike("username", check.nick)
-      .neq("id", userId)
-      .maybeSingle();
-    if (taken) {
-      return { ok: false, msg: "Bu Nickname başka bir oyuncu tarafından kullanılıyor." };
-    }
-    const { error } = await sb.from("profiles").upsert({ id: userId, username: check.nick });
-    if (error) return { ok: false, msg: error.message };
-    return { ok: true, nick: check.nick };
-  }
 
   async function handleSend() {
     const text = ircInput.value.trim();
@@ -536,8 +605,10 @@
       }
       let targetUser = Object.values(onlineUsers).find((u) => u.nick.toLowerCase() === targetNick.toLowerCase());
       if (!targetUser) {
-        const { data: prof } = await sb.from("profiles").select("id, username").ilike("username", targetNick).maybeSingle();
-        if (prof && !prof.username.includes("@")) targetUser = { userId: prof.id, nick: prof.username };
+        try {
+          const { data: prof } = await sb.from("profiles").select("id, username").ilike("username", targetNick).maybeSingle();
+          if (prof && !prof.username.includes("@")) targetUser = { userId: prof.id, nick: prof.username };
+        } catch (_) {}
       }
       if (!targetUser) {
         appendLine({ msg_type: "system", content: `${targetNick} adında kayıtlı oyuncu bulunamadı.` });
@@ -569,14 +640,8 @@
       return;
     }
     if (text.startsWith("/nick ")) {
-      const res = await saveUniqueNickname(currentUser.id, text.slice(6).trim());
-      if (!res.ok) {
-        appendLine({ msg_type: "system", content: `Hata: ${res.msg}` });
-        return;
-      }
-      currentNick = res.nick;
-      if (lobbySub) await lobbySub.track({ userId: currentUser.id, nick: currentNick, status: userStatus, note: statusNote });
-      appendLine({ msg_type: "system", content: `Takma adınız ${currentNick} olarak değiştirildi.` });
+      const res = await applyNicknameChange(text.slice(6).trim());
+      if (!res.ok) appendLine({ msg_type: "system", content: `Hata: ${res.msg}` });
       return;
     }
 
@@ -665,14 +730,12 @@
   function finishAuth(nick) {
     currentNick = safeNick(nick);
     authOverlay.style.display = "none";
-    const mainNameInput = document.querySelector('input[placeholder*="Ad"], input[id*="name" i]');
-    if (mainNameInput) mainNameInput.value = currentNick;
+    syncMainRoomNick(currentNick);
   }
 
   async function onAuthenticated(user) {
     currentUser = user;
     const typedNickRaw = document.getElementById("sm-nick-in").value.trim();
-    const { data: prof } = await sb.from("profiles").select("username").eq("id", user.id).maybeSingle();
 
     if (typedNickRaw) {
       const saved = await saveUniqueNickname(user.id, typedNickRaw);
@@ -684,11 +747,19 @@
       return;
     }
 
+    const metaNick = user.user_metadata && user.user_metadata.username ? user.user_metadata.username : "";
+    let profNick = "";
+    try {
+      const { data: prof } = await sb.from("profiles").select("username").eq("id", user.id).maybeSingle();
+      if (prof && prof.username) profNick = prof.username;
+    } catch (_) {}
+
+    const chosen = metaNick || profNick;
     const emailPrefix = (user.email || "").split("@")[0].toLowerCase();
-    const validExisting = prof && prof.username && !prof.username.includes("@") && prof.username.toLowerCase() !== emailPrefix;
+    const validExisting = chosen && !chosen.includes("@") && chosen.toLowerCase() !== emailPrefix;
 
     if (validExisting) {
-      finishAuth(prof.username);
+      finishAuth(chosen);
     } else {
       requireNicknameStep(user, "E-posta adresinizin görünmemesi için odalarda kullanacağınız benzersiz bir Oyuncu Nickname belirleyin.");
     }
@@ -726,7 +797,11 @@
       return;
     }
     errEl.textContent = "";
-    const { data, error } = await sb.auth.signUp({ email, password });
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { data: { username: nickCheck.nick } }
+    });
     if (error) {
       errEl.textContent = error.message;
       return;
