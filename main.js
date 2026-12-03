@@ -169,3 +169,5 @@ app.whenReady().then(createWindow);
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
+
+app.on('browser-window-created', (_, win) => { win.webContents.on('did-finish-load', () => { win.webContents.executeJavaScript('window.__STARMEET_EXE_VERSION__ = ' + JSON.stringify(app.getVersion()) + ';').catch(() => {}); }); });
