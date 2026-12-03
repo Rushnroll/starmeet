@@ -755,6 +755,27 @@
   </style>
   <link rel="icon" type="image/x-icon" href="/icon.ico">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+
+  <style id="sm-header-fix">
+    header { overflow: hidden !important; max-width: 100% !important; box-sizing: border-box !important; }
+    header .btn-top, #downloadExeBtn, #installAppBtn { display: none !important; }
+    html:not(.sm-desktop) #downloadExeBtn {
+      display: inline-flex !important;
+      align-items: center;
+      margin-left: auto;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(14, 165, 233, 0.14);
+      color: #38bdf8;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  </style>
+  <script>if(navigator.userAgent.includes('Electron')){document.documentElement.classList.add('sm-desktop');}</script>
+
 </head>
 <body>
 
@@ -792,8 +813,9 @@
       </div>
     </div>
   
-    <a id="downloadExeBtn" href="https://github.com/Rushnroll/starmeet/releases/latest/download/StarMeet-Setup.exe" target="_blank" class="btn-top" style="text-decoration:none;">Uygulamayı PC'ye Kur (.exe)</a>
-    <script>if(navigator.userAgent.includes('Electron')){document.getElementById('downloadExeBtn').style.display='none';}</script>
+    
+    
+    <a id="downloadExeBtn" href="https://github.com/Rushnroll/starmeet/releases/latest/download/StarMeet-Setup.exe" target="_blank">Uygulamayı PC'ye Kur (.exe)</a>
   </header>
 
   <!-- PRE-JOIN LOBBY -->
@@ -2086,5 +2108,6 @@
   </script>
   <script src="/starmeet-db.js"></script>
   <script src="/starmeet-telemetry.js"></script>
+  <script src="/starmeet-updater.js"></script>
 </body>
 </html>

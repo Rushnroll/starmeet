@@ -1,6 +1,6 @@
 {
   "name": "starmeet",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "StarMeet 4K Squad Video & Voice",
   "main": "main.js",
   "scripts": {
@@ -19,6 +19,7 @@
     "productName": "StarMeet",
     "files": [
       "main.js",
+      "preload.js",
       "icon.ico",
       "icon-192.png",
       "icon-512.png",
