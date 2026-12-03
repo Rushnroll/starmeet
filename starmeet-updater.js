@@ -2,6 +2,25 @@
   const isElectron = navigator.userAgent.includes("Electron");
   if (!isElectron) return;
 
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+  }
+  const hideTopRightGhost = () => {
+    document.querySelectorAll('a, button, div, span').forEach((el) => {
+      if (el.id && el.id.startsWith('sm-')) return;
+      if (el.closest('#sm-auth-overlay, #sm-upd-backdrop, #sm-irc-drawer, #sm-tele-panel')) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.width < 280 && r.height > 0 && r.height < 80 && r.top >= 0 && r.top < 80 && r.right > window.innerWidth - 140) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  };
+  hideTopRightGhost();
+  setTimeout(hideTopRightGhost, 400);
+  setTimeout(hideTopRightGhost, 1200);
+  window.addEventListener('resize', hideTopRightGhost);
+
+
   document.documentElement.classList.add("sm-desktop");
   const cleanTopRight = () => {
     const hdr = document.querySelector("header");
