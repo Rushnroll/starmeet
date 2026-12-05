@@ -427,6 +427,70 @@
       .subscribe();
   }
 
+  
+  let bgPresenceSub = null;
+  async function ensureBackgroundPresence() {
+    if (!currentUser || !currentNick) return;
+    if (bgPresenceSub) {
+      try {
+        await bgPresenceSub.track({
+          userId: currentUser.id,
+          nick: safeNick(currentNick),
+          avatar: currentAvatar,
+          status: userStatus,
+          note: statusNote
+        });
+      } catch (_) {}
+      return;
+    }
+    bgPresenceSub = sb.channel("starmeet-global-presence", {
+      config: { presence: { key: currentUser.id } }
+    });
+    bgPresenceSub
+      .on("presence", { event: "sync" }, () => {
+        const state = bgPresenceSub.presenceState();
+        const nextUsers = {};
+        Object.keys(state).forEach((uid) => {
+          const latest = state[uid][state[uid].length - 1];
+          if (latest) {
+            const cleanN = safeNick(latest.nick);
+            const av = latest.avatar || "preset:commander";
+            avatarCache.set(cleanN.toLowerCase(), av);
+            nextUsers[uid] = { ...latest, nick: cleanN, avatar: av };
+          }
+        });
+        onlineUsers = nextUsers;
+        if (isDrawerOpen) renderOnlineUsers();
+      })
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if (isDrawerOpen && payload && payload.userId !== currentUser.id && payload.channel === activeChannel) {
+          typingUsers.set(safeNick(payload.nick), Date.now() + 3000);
+          updateTypingDisplay();
+        }
+      })
+      .on("broadcast", { event: "pm_notify" }, ({ payload }) => {
+        if (payload && payload.toUserId === currentUser.id) {
+          const cleanFrom = safeNick(payload.fromNick);
+          const key = cleanFrom.toLowerCase();
+          const isViewing = isDrawerOpen && activeChannel === "@" + cleanFrom;
+          openQueries.set(key, { userId: payload.fromUserId, nick: cleanFrom, unread: !isViewing });
+          renderTabs();
+          if (!isDrawerOpen) document.getElementById("sm-unread-badge").style.display = "inline-block";
+        }
+      })
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") {
+          await bgPresenceSub.track({
+            userId: currentUser.id,
+            nick: safeNick(currentNick),
+            avatar: currentAvatar,
+            status: userStatus,
+            note: statusNote
+          });
+        }
+      });
+  }
+  
   async function setupLobbyPresence() {
     if (lobbySub) sb.removeChannel(lobbySub);
     lobbySub = sb.channel("starmeet-global-presence", {
@@ -520,13 +584,13 @@
     drawer.style.display = isDrawerOpen ? "flex" : "none";
     document.getElementById("sm-unread-badge").style.display = "none";
     if (isDrawerOpen && currentUser && currentNick) {
-      await setupLobbyPresence();
+      await ensureBackgroundPresence();
+      renderOnlineUsers();
       await switchChannel(activeDbRoom);
     } else {
       logsEl.innerHTML = "";
       typingUsers.clear();
       if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
-      if (lobbySub) { sb.removeChannel(lobbySub); lobbySub = null; }
     }
   };
 
@@ -539,9 +603,7 @@
   document.getElementById("sm-status-select").onchange = async (e) => {
     userStatus = e.target.value;
     if (userStatus !== "away") statusNote = "";
-    if (lobbySub) {
-      await lobbySub.track({ userId: currentUser.id, nick: safeNick(currentNick), avatar: currentAvatar, status: userStatus, note: statusNote });
-    }
+    await ensureBackgroundPresence();
   };
 
   async function saveUniqueProfile(userId, desiredNick, desiredAvatar) {
@@ -883,6 +945,7 @@
     refreshHeaderAvatar();
     authOverlay.style.display = "none";
     syncMainRoomNick(currentNick);
+    ensureBackgroundPresence();
   }
 
   async function onAuthenticated(user) {
