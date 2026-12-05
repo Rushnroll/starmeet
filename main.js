@@ -1,3 +1,12 @@
+
+// STARMEET_LOW_CPU_FLAGS
+if (app && typeof app.commandLine !== "undefined" && typeof app.commandLine.appendSwitch === "function") {
+  app.commandLine.appendSwitch("enable-gpu-rasterization");
+  app.commandLine.appendSwitch("enable-zero-copy");
+  app.commandLine.appendSwitch("ignore-gpu-blocklist");
+  app.commandLine.appendSwitch("js-flags", "--max-old-space-size=512");
+}
+
 const { app, BrowserWindow, session, desktopCapturer, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');

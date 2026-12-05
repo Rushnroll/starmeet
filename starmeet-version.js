@@ -1,7 +1,7 @@
 (function () {
   if (document.getElementById("sm-ver-badge")) return;
 
-  const FALLBACK_VERSION = "1.0.7";
+  const FALLBACK_VERSION = "1.0.8";
   const REPO_API = "https://api.github.com/repos/Rushnroll/starmeet/releases/latest";
   const REPO_RELEASES_URL = "https://github.com/Rushnroll/starmeet/releases";
 

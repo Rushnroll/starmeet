@@ -1,9 +1,10 @@
 (function () {
   const STORAGE_KEY = "starmeet_media_prefs_v1";
   const DEFAULT_PREFS = {
-    resolution: "1080p",
-    fps: 60,
-    highBitrate: true,
+    resolution: "720p",
+    fps: 30,
+    highBitrate: false,
+    gameMode: true,
     noiseSuppression: true,
     echoCancellation: true,
     autoGainControl: true
@@ -100,7 +101,7 @@
               const params = sender.getParameters();
               if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
               if (prefs.highBitrate) {
-                params.encodings[0].maxBitrate = 4500000;
+                params.encodings[0].maxBitrate = prefs.gameMode ? 1200000 : 3000000;
                 params.encodings[0].maxFramerate = Number(prefs.fps) || 60;
                 params.degradationPreference = "maintain-framerate";
               }
@@ -298,8 +299,8 @@
       <input id="sm-mp-agc" type="checkbox" />
     </label>
     <label class="sm-mp-check">
-      <span>Yüksek Bitrate Kilidi (4.5 Mbps Video)</span>
-      <input id="sm-mp-br" type="checkbox" />
+      <span>Oyun Modu (Düşük CPU • 720p/30fps/1.2Mbps)</span>
+      <input id="sm-mp-game-mode" type="checkbox" />
     </label>
     <button id="sm-mp-apply" class="sm-mp-apply">Ayarları Kaydet ve Canlı Uygula</button>
   `;
@@ -311,7 +312,7 @@
     document.getElementById("sm-mp-ns").checked = Boolean(prefs.noiseSuppression);
     document.getElementById("sm-mp-ec").checked = Boolean(prefs.echoCancellation);
     document.getElementById("sm-mp-agc").checked = Boolean(prefs.autoGainControl);
-    document.getElementById("sm-mp-br").checked = Boolean(prefs.highBitrate);
+    document.getElementById("sm-mp-game-mode").checked = Boolean(prefs.gameMode !== false);
     const ncLabel = prefs.noiseSuppression ? "NC Açık" : "NC Kapalı";
     document.getElementById("sm-media-pill").textContent = `${prefs.resolution} • ${prefs.fps} FPS • ${ncLabel}`;
   }
@@ -346,7 +347,7 @@
   }
 
   syncFormFromPrefs();
-  setInterval(updateLiveTelemetry, 2500);
+  setInterval(updateLiveTelemetry, 8000);
 
   btn.onclick = () => {
     const isOpen = panel.style.display === "flex";
