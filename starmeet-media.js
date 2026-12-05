@@ -150,23 +150,23 @@
   style.textContent = `
     #sm-media-btn {
       position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 18px;
+      left: 18px;
+      bottom: 98px;
+      transform: none;
       z-index: 9990;
       background: #0f172a;
       color: #e2e8f0;
       border: 1px solid #334155;
-      padding: 9px 15px;
-      border-radius: 10px;
+      padding: 7px 12px;
+      border-radius: 9px;
       font-family: system-ui, sans-serif;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
     #sm-media-btn:hover { border-color: #38bdf8; }
     .sm-media-pill {
@@ -179,9 +179,9 @@
     }
     #sm-media-panel {
       position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 64px;
+      left: 18px;
+      bottom: 140px;
+      transform: none;
       width: 390px;
       max-width: 94vw;
       background: #0b1120;
