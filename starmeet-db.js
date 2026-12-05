@@ -218,8 +218,7 @@
       <div style="display:flex;gap:5px;">
         <button id="sm-change-nick-btn" title="İkon ve Nickname Ayarları" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;"><span id="sm-head-av"></span><span>Profil & İkon</span></button>
         <button id="sm-new-room-btn" style="background:#1e293b;color:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11.5px;">+ Oda</button>
-        <button id="sm-logout-btn" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11.5px;">Çıkış</button>
-      </div>
+        <button id="sm-close-drawer-btn" title="Sohbeti Kapat" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;font-weight:600;">✕</button></div>
     </div>
     <div id="sm-irc-tabs" class="sm-irc-tabs"></div>
     <div id="sm-irc-topic" class="sm-irc-topic">Kanal yükleniyor...</div>
@@ -1032,10 +1031,33 @@
     }
   };
 
-  document.getElementById("sm-logout-btn").onclick = async () => {
-    await sb.auth.signOut();
-    location.reload();
-  };
+
+  // sm-click-outside-close
+  document.addEventListener("click", (e) => {
+    if (!isDrawerOpen) return;
+    const target = e.target;
+    if (!target) return;
+    if (drawer.contains(target)) return;
+    if (toggleBtn.contains(target)) return;
+    if (profileModal && profileModal.contains(target)) return;
+    isDrawerOpen = false;
+    drawer.style.display = "none";
+    logsEl.innerHTML = "";
+    typingUsers.clear();
+    if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
+  });
+
+  const closeDrawerBtn = document.getElementById("sm-close-drawer-btn");
+  if (closeDrawerBtn) {
+    closeDrawerBtn.onclick = () => {
+      if (!isDrawerOpen) return;
+      isDrawerOpen = false;
+      drawer.style.display = "none";
+      logsEl.innerHTML = "";
+      typingUsers.clear();
+      if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
+    };
+  }
 
   const { data: sessionData } = await sb.auth.getSession();
   if (sessionData && sessionData.session && sessionData.session.user) {
