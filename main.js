@@ -165,6 +165,15 @@ ipcMain.handle('sm-start-update', async (_e, downloadUrl) => {
   }
 });
 
+
+// STARMEET_GPU_PERF_FLAGS
+if (app && typeof app.commandLine !== "undefined" && typeof app.commandLine.appendSwitch === "function") {
+  app.commandLine.appendSwitch("enable-gpu-rasterization");
+  app.commandLine.appendSwitch("enable-zero-copy");
+  app.commandLine.appendSwitch("ignore-gpu-blocklist");
+  app.commandLine.appendSwitch("disable-renderer-backgrounding");
+}
+
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
