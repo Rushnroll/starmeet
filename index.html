@@ -2711,9 +2711,14 @@ setInterval(bindUpdateButtons, 1500);
   let mediaRecorder = null;
   let chunks = [];
   let activeStreams = [];
-  let rafId = null;
+  let drawInterval = null;
   let timerInterval = null;
   let startTime = 0;
+
+  const TARGET_W = 1280;
+  const TARGET_H = 720;
+  const TARGET_FPS = 24;
+  const FRAME_MS = Math.round(1000 / TARGET_FPS);
 
   function formatElapsed(ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -2729,7 +2734,7 @@ setInterval(bindUpdateButtons, 1500);
       btn = document.createElement("button");
       btn.id = "smReplayToggleBtn";
       btn.type = "button";
-      btn.textContent = "Kaydı Başlat (StarReplay)";
+      btn.textContent = "Kaydı Başlat (720p/24)";
       btn.style.cssText = [
         "position:fixed",
         "right:20px",
@@ -2758,9 +2763,9 @@ setInterval(bindUpdateButtons, 1500);
 
   function pickSupportedMime() {
     const candidates = [
-      "video/webm;codecs=vp9",
       "video/webm;codecs=vp8",
-      "video/webm"
+      "video/webm",
+      "video/webm;codecs=vp9"
     ];
     for (const c of candidates) {
       if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)) {
@@ -2770,9 +2775,31 @@ setInterval(bindUpdateButtons, 1500);
     return "";
   }
 
+  function drawFittedVideo(ctx, videoEl, boxX, boxY, boxW, boxH) {
+    const vw = videoEl.videoWidth || boxW;
+    const vh = videoEl.videoHeight || boxH;
+    const srcRatio = vw / vh;
+    const dstRatio = boxW / boxH;
+
+    let drawW = boxW;
+    let drawH = boxH;
+    let drawX = boxX;
+    let drawY = boxY;
+
+    if (srcRatio > dstRatio) {
+      drawH = boxW / srcRatio;
+      drawY = boxY + (boxH - drawH) / 2;
+    } else {
+      drawW = boxH * srcRatio;
+      drawX = boxX + (boxW - drawW) / 2;
+    }
+
+    ctx.drawImage(videoEl, drawX, drawY, drawW, drawH);
+  }
+
   async function buildCombinedStream() {
     const screenStream = await navigator.mediaDevices.getDisplayMedia({
-      video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+      video: { width: { ideal: TARGET_W }, height: { ideal: TARGET_H }, frameRate: { ideal: TARGET_FPS, max: TARGET_FPS } },
       audio: false
     });
     activeStreams.push(screenStream);
@@ -2783,43 +2810,38 @@ setInterval(bindUpdateButtons, 1500);
     await vid.play().catch(() => {});
 
     const canvas = document.createElement("canvas");
-    canvas.width = 1920;
-    canvas.height = 1080;
-    const ctx = canvas.getContext("2d");
+    canvas.width = TARGET_W;
+    canvas.height = TARGET_H;
+    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 
     function drawFrame() {
-      ctx.fillStyle = "#090d16";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       if (vid && vid.readyState >= 2) {
-        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+        drawFittedVideo(ctx, vid, 0, 0, canvas.width, canvas.height);
       }
 
       const remoteOrLocalVid = document.querySelector("video:not([muted])") || document.querySelector("video");
       if (remoteOrLocalVid && remoteOrLocalVid !== vid && remoteOrLocalVid.readyState >= 2) {
-        const pipW = 384;
-        const pipH = 216;
-        const padX = 20;
-        const padY = 24;
-        const pipX = canvas.width - pipW - padX;
-        const pipY = canvas.height - pipH - padY;
+        const boxW = 256;
+        const boxH = 144;
+        const padX = 14;
+        const padY = 16;
+        const boxX = canvas.width - boxW - padX;
+        const boxY = canvas.height - boxH - padY;
 
-        ctx.save();
-        ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
-        ctx.fillRect(pipX - 3, pipY - 3, pipW + 6, pipH + 6);
-        ctx.drawImage(remoteOrLocalVid, pipX, pipY, pipW, pipH);
+        ctx.fillStyle = "rgba(9, 13, 22, 0.9)";
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        drawFittedVideo(ctx, remoteOrLocalVid, boxX + 2, boxY + 2, boxW - 4, boxH - 4);
         ctx.strokeStyle = "rgba(129, 140, 248, 0.85)";
         ctx.lineWidth = 2;
-        ctx.strokeRect(pipX, pipY, pipW, pipH);
-        ctx.restore();
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
       }
-
-      rafId = requestAnimationFrame(drawFrame);
     }
+
     drawFrame();
+    drawInterval = setInterval(drawFrame, FRAME_MS);
 
     const outStream = new MediaStream();
-    canvas.captureStream(30).getVideoTracks().forEach((t) => outStream.addTrack(t));
+    canvas.captureStream(TARGET_FPS).getVideoTracks().forEach((t) => outStream.addTrack(t));
     return outStream;
   }
 
@@ -2831,7 +2853,11 @@ setInterval(bindUpdateButtons, 1500);
       const stream = await buildCombinedStream();
 
       const mimeType = pickSupportedMime();
-      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      const recorderOpts = mimeType
+        ? { mimeType, videoBitsPerSecond: 2500000 }
+        : { videoBitsPerSecond: 2500000 };
+
+      mediaRecorder = new MediaRecorder(stream, recorderOpts);
 
       mediaRecorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) {
@@ -2840,7 +2866,8 @@ setInterval(bindUpdateButtons, 1500);
       };
 
       mediaRecorder.onstop = async () => {
-        if (rafId) cancelAnimationFrame(rafId);
+        if (drawInterval) clearInterval(drawInterval);
+        drawInterval = null;
         if (timerInterval) clearInterval(timerInterval);
         activeStreams.forEach((st) => st.getTracks().forEach((tr) => tr.stop()));
         activeStreams = [];
@@ -2848,7 +2875,7 @@ setInterval(bindUpdateButtons, 1500);
         const blob = new Blob(chunks, { type: mimeType || "video/webm" });
         if (!blob || blob.size < 100) {
           btn.textContent = "Hata: Boş Kayıt (" + (blob ? blob.size : 0) + "B)";
-          setTimeout(() => { btn.textContent = "Kaydı Başlat (StarReplay)"; }, 3500);
+          setTimeout(() => { btn.textContent = "Kaydı Başlat (720p/24)"; }, 3500);
           return;
         }
 
@@ -2859,11 +2886,11 @@ setInterval(bindUpdateButtons, 1500);
         if (bridge && typeof bridge.saveReplay === "function") {
           const res = await bridge.saveReplay({ bytes, ext: "webm" });
           btn.textContent = res && res.ok ? "Kaydedildi (.webm)" : "Kayıt Hatası";
-          setTimeout(() => { btn.textContent = "Kaydı Başlat (StarReplay)"; }, 3000);
+          setTimeout(() => { btn.textContent = "Kaydı Başlat (720p/24)"; }, 3000);
         }
       };
 
-      mediaRecorder.start(250);
+      mediaRecorder.start(500);
       startTime = Date.now();
       btn.style.borderColor = "rgba(34,197,94,0.75)";
       btn.textContent = "Kaydı Durdur (00:00)";
@@ -2873,7 +2900,7 @@ setInterval(bindUpdateButtons, 1500);
     } catch (err) {
       const shortErr = err && err.name ? err.name : "Kayıt Hatası";
       btn.textContent = "Hata: " + shortErr;
-      setTimeout(() => { btn.textContent = "Kaydı Başlat (StarReplay)"; }, 3500);
+      setTimeout(() => { btn.textContent = "Kaydı Başlat (720p/24)"; }, 3500);
     }
   }
 
