@@ -36,7 +36,7 @@
       "target": [
         "nsis"
       ],
-      "icon": "icon.ico",
+      "icon": "icon-192.png",
       "signAndEditExecutable": false
     },
     "nsis": {
