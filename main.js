@@ -276,10 +276,14 @@ ipcMain.handle("sm-save-replay", async (_event, payload) => {
       try {
         execFileSync(ffmpegBin, [
           "-y",
+          "-fflags", "+genpts",
           "-i", webmPath,
+          "-r", "24",
           "-c:v", "libx264",
-          "-preset", "ultrafast",
-          "-crf", "23",
+          "-preset", "fast",
+          "-crf", "24",
+          "-maxrate", "3500k",
+          "-bufsize", "7000k",
           "-pix_fmt", "yuv420p",
           "-movflags", "+faststart",
           mp4Path
