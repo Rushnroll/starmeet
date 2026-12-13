@@ -238,25 +238,32 @@ try {
 });
 
 ipcMain.handle("sm-save-replay", async (_event, payload) => {
-try {
-  const now = new Date();
-  const dayFolder = formatDateFolder(now);
-  const targetDir = path.join(getReplayBaseDir(), dayFolder);
-  fs.mkdirSync(targetDir, { recursive: true });
+    try {
+      const now = new Date();
+      const dayFolder = formatDateFolder(now);
+      const targetDir = path.join(getReplayBaseDir(), dayFolder);
+      fs.mkdirSync(targetDir, { recursive: true });
 
-  const ext = payload && payload.ext ? String(payload.ext).replace(/[^a-z0-9]/gi, "") : "webm";
-  const fileName = "StarReplay_" + dayFolder + "_" + formatTimestamp(now) + "." + (ext || "webm");
-  const fullPath = path.join(targetDir, fileName);
+      const fileName = "StarReplay_" + dayFolder + "_" + formatTimestamp(now) + ".webm";
+      const fullPath = path.join(targetDir, fileName);
 
-  const base64Data = payload && payload.base64 ? String(payload.base64) : "";
-  const buffer = Buffer.from(base64Data, "base64");
-  fs.writeFileSync(fullPath, buffer);
+      let buffer = null;
+      if (payload && Array.isArray(payload.bytes)) {
+        buffer = Buffer.from(payload.bytes);
+      } else if (payload && payload.base64) {
+        buffer = Buffer.from(String(payload.base64), "base64");
+      }
 
-  return { ok: true, filePath: fullPath, folder: targetDir };
-} catch (err) {
-  return { ok: false, error: err && err.message ? err.message : String(err) };
-}
-});
+      if (!buffer || buffer.length < 100) {
+        return { ok: false, error: "Bos veya eksik kayit verisi (" + (buffer ? buffer.length : 0) + " bayt)" };
+      }
+
+      fs.writeFileSync(fullPath, buffer);
+      return { ok: true, filePath: fullPath, folder: targetDir, bytes: buffer.length };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  });
 })();
 // === STARMEET REPLAY IPC END ===
 
