@@ -14,14 +14,7 @@ let mainWindow = null;
 let gameModeEnabled = false;
 
 function resolveEntryHtml() {
-  const candidates = [
-    path.join(__dirname, "index.html"),
-    path.join(process.cwd(), "index.html")
-  ];
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
-  return candidates[0];
+  return fs.existsSync(path.join(__dirname, "index.html")) ? path.join(__dirname, "index.html") : path.join(process.cwd(), "index.html");
 }
 
 function createWindow() {
@@ -43,8 +36,8 @@ function createWindow() {
     autoHideMenuBar: true,
     backgroundColor: "#0b1020",
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false,
+      nodeIntegration: false,
+      contextIsolation: true,
       preload: hasPreload ? preloadCandidate : undefined
     }
   });
