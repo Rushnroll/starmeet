@@ -2492,16 +2492,16 @@
     const camBox = candidates.find((el) => /kameras*&s*ses/i.test((el.innerText || el.textContent || "")));
     const setBtn = candidates.find((el) => /^ayarlar$/i.test((el.innerText || el.textContent || "").trim()));
 
-    if (camBox) {
-      const cr = camBox.getBoundingClientRect();
-      leftPx = Math.round(cr.left) + 6;
+    if (camBox || setBtn) {
+      const refRect = (setBtn || camBox).getBoundingClientRect();
+      const targetRect = (camBox || setBtn).getBoundingClientRect();
+      leftPx = Math.round(refRect.left);
       let gap = 8;
-      if (setBtn) {
-        const sr = setBtn.getBoundingClientRect();
-        const g = Math.round(cr.top - sr.bottom);
+      if (camBox && setBtn) {
+        const g = Math.round(targetRect.top - refRect.bottom);
         if (g >= 4 && g <= 24) gap = g;
       }
-      bottomPx = Math.round(window.innerHeight - cr.top + gap);
+      bottomPx = Math.round(window.innerHeight - targetRect.top + gap);
     }
 
     btn.style.setProperty("position", "fixed", "important");
