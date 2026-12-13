@@ -2480,30 +2480,38 @@
     const btn = document.getElementById("smGamingPerfPill");
     if (!btn) return;
 
-    let leftPx = 14;
+    let leftPx = 20;
     let bottomPx = 106;
 
     const candidates = Array.from(document.querySelectorAll("button, a, div")).filter((el) => {
       if (el.id === "smGamingPerfPill") return false;
       const r = el.getBoundingClientRect();
-      return r.width > 40 && r.width < 320 && r.height >= 24 && r.height <= 64 && r.left < 120 && r.top > window.innerHeight * 0.7;
+      return r.width > 40 && r.width < 320 && r.height >= 24 && r.height <= 64 && r.left < 140 && r.top > window.innerHeight * 0.7;
     });
 
     const camBox = candidates.find((el) => /kameras*&s*ses/i.test((el.innerText || el.textContent || "")));
     const setBtn = candidates.find((el) => /^ayarlar$/i.test((el.innerText || el.textContent || "").trim()));
 
-    if (camBox || setBtn) {
-      const refRect = (setBtn || camBox).getBoundingClientRect();
-      const targetRect = (camBox || setBtn).getBoundingClientRect();
-      leftPx = Math.round(refRect.left);
-      let gap = 8;
-      if (camBox && setBtn) {
-        const g = Math.round(targetRect.top - refRect.bottom);
-        if (g >= 4 && g <= 24) gap = g;
-      }
-      bottomPx = Math.round(window.innerHeight - targetRect.top + gap);
+    if (setBtn) {
+      leftPx = Math.round(setBtn.getBoundingClientRect().left);
+    } else if (camBox) {
+      leftPx = Math.round(camBox.getBoundingClientRect().left);
     }
 
+    if (camBox) {
+      const cr = camBox.getBoundingClientRect();
+      let gap = 8;
+      if (setBtn) {
+        const sr = setBtn.getBoundingClientRect();
+        const g = Math.round(cr.top - sr.bottom);
+        if (g >= 4 && g <= 24) gap = g;
+      }
+      bottomPx = Math.round(window.innerHeight - cr.top + gap);
+    }
+
+    btn.style.setProperty("display", "inline-flex", "important");
+    btn.style.setProperty("visibility", "visible", "important");
+    btn.style.setProperty("opacity", "1", "important");
     btn.style.setProperty("position", "fixed", "important");
     btn.style.setProperty("left", leftPx + "px", "important");
     btn.style.setProperty("bottom", bottomPx + "px", "important");
