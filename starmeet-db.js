@@ -329,6 +329,7 @@
     });
   }
 
+  let typingTimer = null;
   function updateTypingDisplay() {
     const now = Date.now();
     const activeTypers = [];
@@ -336,9 +337,15 @@
       if (exp > now) activeTypers.push(safeNick(nick));
       else typingUsers.delete(nick);
     });
-    typingBar.textContent = activeTypers.length > 0 ? `${activeTypers.join(", ")} yazıyor...` : "";
+    const nextText = activeTypers.length > 0 ? `${activeTypers.join(", ")} yazıyor...` : "";
+    if (typingBar.textContent !== nextText) typingBar.textContent = nextText;
+    if (typingUsers.size > 0) {
+      if (!typingTimer) typingTimer = setInterval(updateTypingDisplay, 1000);
+    } else if (typingTimer) {
+      clearInterval(typingTimer);
+      typingTimer = null;
+    }
   }
-  setInterval(updateTypingDisplay, 1000);
 
   function resolveUserAvatar(username) {
     const clean = safeNick(username).toLowerCase();

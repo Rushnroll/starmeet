@@ -1,49 +1,55 @@
-{
-  "name": "starmeet",
-  "version": "1.0.8",
-  "description": "StarMeet 4K Squad Video & Voice",
-  "main": "main.js",
-  "scripts": {
-    "dist": "electron-builder --win nsis"
-  },
-  "dependencies": {
-    "electron-updater": "^6.3.9"
-  },
-  "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8",
-    "sharp": "^0.33.5"
-  },
-  "build": {
-    "appId": "com.starmeet.app",
-    "productName": "StarMeet",
-    "files": [
-      "main.js",
-      "preload.js",
-      "icon.ico",
-      "icon-192.png",
-      "icon-512.png",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        "nsis"
-      ],
-      "icon": "Logo.png"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "installerIcon": "icon.ico",
-      "uninstallerIcon": "icon.ico",
-      "artifactName": "StarMeet-Setup.exe"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "Rushnroll",
-        "repo": "starmeet"
-      }
-    ]
-  }
+﻿{
+    "name":  "starmeet",
+    "version":  "1.1.1",
+    "description":  "StarMeet 4K Squad Video \u0026 Voice",
+    "main":  "main.js",
+    "scripts":  {
+                    "dist":  "electron-builder --win nsis"
+                },
+    "dependencies":  {
+                         "electron-updater":  "^6.3.9"
+                     },
+    "devDependencies":  {
+                            "electron":  "^33.2.0",
+                            "electron-builder":  "^25.1.8",
+                            "sharp":  "^0.33.5"
+                        },
+    "build":  {
+                  "appId":  "com.starmeet.app",
+                  "productName":  "StarMeet",
+                  "files":  [
+                                "main.js",
+                                "preload.js",
+                                "icon.ico",
+                                "icon-192.png",
+                                "icon-512.png",
+                                "package.json",
+                                "index.html",
+                                "starmeet-*.js",
+                                "manifest.json",
+                                "sw.js",
+                                "icon-*.png",
+                                "Logo.png"
+                            ],
+                  "win":  {
+                              "target":  [
+                                             "nsis"
+                                         ],
+                              "icon":  "Logo.png"
+                          },
+                  "nsis":  {
+                               "oneClick":  true,
+                               "perMachine":  false,
+                               "installerIcon":  "icon.ico",
+                               "uninstallerIcon":  "icon.ico",
+                               "artifactName":  "StarMeet-Setup.exe"
+                           },
+                  "publish":  [
+                                  {
+                                      "provider":  "github",
+                                      "owner":  "Rushnroll",
+                                      "repo":  "starmeet"
+                                  }
+                              ]
+              }
 }

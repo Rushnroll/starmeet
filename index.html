@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>StarMeet HD — Tactical Squad Video & Voice</title>
   <meta name="theme-color" content="#070b14">
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="./manifest.json">
   
   
-  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
@@ -754,8 +754,8 @@
       }
     }
   </style>
-  <link rel="icon" type="image/x-icon" href="/icon.ico">
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/x-icon" href="./icon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 
   
 
@@ -794,13 +794,175 @@
   </style>
   <script>if(navigator.userAgent.includes('Electron')){document.documentElement.classList.add('sm-desktop');}</script>
 
+
+<style id="starmeet-ui-fix-108">
+  /* starmeet-ui-fix-108 */
+  header, .topbar, .top-bar, .navbar, .nav-bar {
+    overflow: hidden !important;
+  }
+  img[alt*="Logo" i], img[alt*="StarMeet" i], .brand-logo img, .logo img {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    object-fit: contain !important;
+  }
+  /* Sağ üst rozet yanında taşan/boş buton çıkıntısını gizle */
+  header button:empty,
+  .topbar button:empty,
+  .top-bar button:empty,
+  header [class*="update-btn"]:not(:visible),
+  .version-badge + button:empty,
+  .version-badge ~ .ghost-btn:empty {
+    display: none !important;
+  }
+</style>
+<style id="starmeet-ui-clean-108">
+  /* starmeet-ui-clean-108 */
+  header, .topbar, .top-bar, .navbar, .nav-bar, .app-header {
+    overflow: hidden !important;
+  }
+  img[alt*="Logo" i], img[alt*="StarMeet" i], .brand-logo img, .logo img, header img {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    object-fit: contain !important;
+    max-height: 28px !important;
+    width: auto !important;
+  }
+  /* Sağ üst rozet yanında taşan veya boş kalan buton çıkıntısını gizle */
+  header button:empty,
+  .topbar button:empty,
+  .top-bar button:empty,
+  header .badge + button,
+  header .version + button,
+  header [class*="badge"] + button:empty,
+  header [class*="version"] + button {
+    display: none !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+</style>
+
+<style id="starmeet-right-edge-fix">
+  html, body, #app, .app, .main, .container {
+    overflow-x: hidden !important;
+  }
+  #sm-ver-badge {
+    top: 10px !important;
+    right: 16px !important;
+    max-width: calc(100vw - 32px) !important;
+  }
+  [style*="right: 0px"],
+  [style*="right:0px"],
+  [style*="right: 0;"],
+  [style*="right:0;"] {
+    right: 16px !important;
+    max-width: calc(100vw - 32px) !important;
+  }
+</style>
+<style id="starmeet-toast-clip-fix">
+  .toast, #toast {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateX(calc(100% + 32px)) !important;
+  }
+  .toast.show, #toast.show, .toast.visible, #toast.visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateX(0) !important;
+  }
+</style>
+<style id="starmeet-settings-tab-fix">
+  #sm-diag-btn,
+  #sm-tele-toggle,
+  .sm-hidden-main-diag {
+    display: none !important;
+  }
+  #sm-media-btn {
+    bottom: 58px !important;
+  }
+  #sm-settings-dock {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 9995;
+  }
+  #sm-settings-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.9);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  #sm-settings-btn:hover {
+    border-color: #38bdf8;
+  }
+  #sm-settings-panel {
+    display: none;
+    margin-bottom: 8px;
+    padding: 10px;
+    width: 240px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.96);
+    color: #e2e8f0;
+    font-size: 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+  #sm-settings-panel.open {
+    display: block;
+  }
+  #sm-settings-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  #sm-settings-tabs button {
+    flex: 1;
+    padding: 5px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.8);
+    color: #cbd5e1;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  #sm-settings-tabs button.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #3b82f6;
+  }
+  .sm-settings-tool-btn {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    background: #070b14;
+    color: #38bdf8;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .sm-settings-tool-btn:hover {
+    border-color: #38bdf8;
+  }
+</style>
 </head>
 <body>
 
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-emblem" style="padding:0;overflow:hidden;border:none;"><img src="/icon-192.png" alt="StarMeet" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="brand-emblem" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;padding:0;overflow:hidden;border:none;flex-shrink:0;"><img src="./Logo.png" alt="StarMeet" style="display:block;width:100%;height:100%;object-fit:contain;"></div>
       <div class="brand-title">
         <h1 class="hud-font">StarMeet</h1>
         <span class="hd-tag">4K Ultra HD • 128 kbps Stereo • Süresiz</span>
@@ -882,7 +1044,7 @@
         <form id="joinForm">
           <div class="form-group">
             <label for="nicknameInput">Adın / Nickname</label>
-            <input type="text" id="nicknameInput" class="form-control" placeholder="Örn: Umut" maxlength="24" required>
+            <input type="text" id="nicknameInput" class="form-control" placeholder="" maxlength="24" required>
           </div>
 
           <div class="form-group">
@@ -1099,10 +1261,10 @@
 
       const deviceConstraint = selectedVideoDeviceId ? { exact: selectedVideoDeviceId } : undefined;
       const videoProfiles = [
-        { width: { ideal: 3840, min: 2561 }, height: { ideal: 2160, min: 1441 }, frameRate: { ideal: 60, min: 30 } },
-        { width: { ideal: 2560, min: 1921 }, height: { ideal: 1440, min: 1081 }, frameRate: { ideal: 60, min: 30 } },
-        { width: { ideal: 1920, min: 1280 }, height: { ideal: 1080, min: 720 }, frameRate: { ideal: 60, min: 50 } },
-        { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
+        { width: { ideal: 3840, min: 2561 }, height: { ideal: 2160, min: 1441 }, frameRate: { ideal: 15, max: 24 } },
+        { width: { ideal: 2560, min: 1921 }, height: { ideal: 1440, min: 1081 }, frameRate: { ideal: 15, max: 24 } },
+        { width: { ideal: 640, max: 1280 }, height: { ideal: 480, max: 720 }, frameRate: { ideal: 15, max: 24 } },
+        { width: { ideal: 640, max: 1280 }, height: { ideal: 480, max: 720 }, frameRate: { ideal: 15, max: 24 } }
       ];
 
       localStream = null;
@@ -1822,7 +1984,7 @@
           video: {
             width: { ideal: 3840, max: 3840 },
             height: { ideal: 2160, max: 2160 },
-            frameRate: { ideal: 60, max: 60 }
+            frameRate: { ideal: 15, max: 24 }
           },
           audio: true
         });
@@ -2127,9 +2289,105 @@
   </script>
   <script src="starmeet-version.js"></script>
 <script src="starmeet-media.js"></script>
-<script src="/starmeet-db.js"></script>
-  <script src="/starmeet-telemetry.js"></script>
-  <script src="/starmeet-updater.js"></script>
+<script src="./starmeet-db.js"></script>
+  <script src="./starmeet-telemetry.js"></script>
+  <script src="./starmeet-updater.js"></script>
   <script src="starmeet-diag.js"></script>
+<script id="starm-low-cpu-helper">
+(function () {
+  const LOW_CPU_VIDEO = {
+    width: { ideal: 640, max: 1280 },
+    height: { ideal: 480, max: 720 },
+    frameRate: { ideal: 15, max: 24 }
+  };
+  window.STARMEET_LOW_CPU_VIDEO = LOW_CPU_VIDEO;
+  window.getLowCpuMediaConstraints = function (extraAudio) {
+    return {
+      video: Object.assign({}, LOW_CPU_VIDEO),
+      audio: extraAudio !== undefined ? extraAudio : {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      }
+    };
+  };
+})();
+</script>
+<script id="starmeet-settings-tab-script">
+(function () {
+  function moveBottomToolsToSettings() {
+    if (document.getElementById("sm-settings-dock")) return;
+
+    const diagBtn = document.getElementById("sm-diag-btn");
+    const teleBtn = document.getElementById("sm-tele-toggle");
+    const targets = [diagBtn, teleBtn].filter(Boolean);
+
+    if (targets.length === 0) {
+      document.querySelectorAll("button, a, div").forEach((el) => {
+        const txt = (el.textContent || "").trim();
+        if (txt === "Ses & Lag Teşhis" || txt === "FPS & GPU Telemetri") {
+          const box = el.closest("button") || el;
+          if (!targets.includes(box)) targets.push(box);
+        }
+      });
+    }
+
+    if (targets.length === 0) return;
+
+    const container = document.createElement("div");
+    container.id = "sm-settings-dock";
+    container.innerHTML =
+      '<div id="sm-settings-panel">' +
+        '<div id="sm-settings-tabs">' +
+          '<button type="button" data-tab="0" class="active">Ses & Lag</button>' +
+          '<button type="button" data-tab="1">FPS & GPU</button>' +
+        '</div>' +
+        '<div id="sm-settings-body"></div>' +
+      '</div>' +
+      '<button type="button" id="sm-settings-btn">Ayarlar</button>';
+
+    document.body.appendChild(container);
+
+    const panel = document.getElementById("sm-settings-panel");
+    const btn = document.getElementById("sm-settings-btn");
+    const body = document.getElementById("sm-settings-body");
+    const tabs = [...document.querySelectorAll("#sm-settings-tabs button")];
+
+    targets.forEach((t, idx) => {
+      t.classList.add("sm-hidden-main-diag");
+      const proxyBtn = document.createElement("button");
+      proxyBtn.type = "button";
+      proxyBtn.className = "sm-settings-tool-btn";
+      proxyBtn.textContent = (t.textContent || "").trim();
+      proxyBtn.style.display = idx === 0 ? "block" : "none";
+      proxyBtn.addEventListener("click", () => {
+        panel.classList.remove("open");
+        t.click();
+      });
+      body.appendChild(proxyBtn);
+    });
+
+    btn.addEventListener("click", () => {
+      panel.classList.toggle("open");
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const activeIdx = Number(tab.dataset.tab);
+        tabs.forEach((tb, i) => tb.classList.toggle("active", i === activeIdx));
+        [...body.children].forEach((child, i) => {
+          child.style.display = i === activeIdx ? "block" : "none";
+        });
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(moveBottomToolsToSettings, 50));
+  } else {
+    setTimeout(moveBottomToolsToSettings, 50);
+  }
+})();
+</script>
 </body>
 </html>

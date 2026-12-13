@@ -346,8 +346,21 @@
     }
   }
 
+  let telemetryTimer = null;
+  function startTelemetryTimer() {
+    if (telemetryTimer) return;
+    telemetryTimer = setInterval(() => {
+      if (panel.style.display === "flex" && !document.hidden) updateLiveTelemetry();
+    }, 4000);
+  }
+  function stopTelemetryTimer() {
+    if (telemetryTimer) {
+      clearInterval(telemetryTimer);
+      telemetryTimer = null;
+    }
+  }
+
   syncFormFromPrefs();
-  setInterval(updateLiveTelemetry, 8000);
 
   btn.onclick = () => {
     const isOpen = panel.style.display === "flex";
@@ -355,21 +368,28 @@
     if (!isOpen) {
       syncFormFromPrefs();
       updateLiveTelemetry();
+      startTelemetryTimer();
+    } else {
+      stopTelemetryTimer();
     }
   };
 
   document.getElementById("sm-mp-close").onclick = () => {
     panel.style.display = "none";
+    stopTelemetryTimer();
   };
 
   document.getElementById("sm-mp-apply").onclick = async () => {
+    const gameMode = Boolean(document.getElementById("sm-mp-game-mode")?.checked);
     prefs = {
+      ...prefs,
       resolution: document.getElementById("sm-mp-res").value,
       fps: Number(document.getElementById("sm-mp-fps").value),
       noiseSuppression: document.getElementById("sm-mp-ns").checked,
       echoCancellation: document.getElementById("sm-mp-ec").checked,
       autoGainControl: document.getElementById("sm-mp-agc").checked,
-      highBitrate: document.getElementById("sm-mp-br").checked
+      gameMode,
+      highBitrate: !gameMode
     };
     savePrefs(prefs);
     syncFormFromPrefs();

@@ -1,7 +1,7 @@
-(function () {
+﻿(function () {
   if (document.getElementById("sm-ver-badge")) return;
 
-  const FALLBACK_VERSION = "1.0.8";
+  const FALLBACK_VERSION = "1.1.1";
   const REPO_API = "https://api.github.com/repos/Rushnroll/starmeet/releases/latest";
   const REPO_RELEASES_URL = "https://github.com/Rushnroll/starmeet/releases";
 
@@ -27,8 +27,8 @@
   style.textContent = `
     #sm-ver-badge {
       position: fixed;
-      top: 46px;
-      right: 24px;
+      top: 10px;
+      right: 16px;
       z-index: 9989;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #1e293b;
@@ -114,7 +114,7 @@
   const badge = document.createElement("button");
   badge.id = "sm-ver-badge";
   badge.type = "button";
-  badge.title = "Güncellemeleri kontrol etmek için tıklayın";
+  badge.title = "GÃ¼ncellemeleri kontrol etmek iÃ§in tÄ±klayÄ±n";
   badge.innerHTML = '<span class="sm-ver-dot"></span><span id="sm-ver-text">v' + getInstalledVersion() + '</span>';
   document.body.appendChild(badge);
 
@@ -122,12 +122,12 @@
   modal.id = "sm-ver-modal";
   modal.innerHTML = `
     <div class="sm-ver-card">
-      <h3 id="sm-vm-title">Sürüm Bilgisi</h3>
+      <h3 id="sm-vm-title">SÃ¼rÃ¼m Bilgisi</h3>
       <div id="sm-vm-sub" style="font-size:12.5px;color:#94a3b8;"></div>
       <div id="sm-vm-notes" class="sm-ver-notes"></div>
       <div class="sm-ver-actions">
         <button id="sm-vm-close" class="sm-ver-btn" style="background:#1e293b;color:#cbd5e1;">Kapat</button>
-        <button id="sm-vm-download" class="sm-ver-btn" style="background:#0284c7;color:#fff;display:none;">Güncellemeyi İndir</button>
+        <button id="sm-vm-download" class="sm-ver-btn" style="background:#0284c7;color:#fff;display:none;">GÃ¼ncellemeyi Ä°ndir</button>
       </div>
     </div>
   `;
@@ -145,32 +145,32 @@
 
   async function checkUpdates(openDialogOnResult = false) {
     const cur = getInstalledVersion();
-    setBadgeState("checking", "v" + cur + " • Kontrol ediliyor...");
+    setBadgeState("checking", "v" + cur + " â€¢ Kontrol ediliyor...");
     try {
       const res = await fetch(REPO_API + "?t=" + Date.now(), {
         headers: { "Accept": "application/vnd.github+json" }
       });
-      if (!res.ok) throw new Error("Release bulunamadı");
+      if (!res.ok) throw new Error("Release bulunamadÄ±");
       const data = await res.json();
       latestRelease = data;
       const latestTag = String(data.tag_name || "").replace(/^v/i, "").trim();
 
       if (latestTag && isNewerVersion(latestTag, cur)) {
         updateAvailable = true;
-        setBadgeState("update", "v" + latestTag + " Mevcut • Güncelle");
+        setBadgeState("update", "v" + latestTag + " Mevcut â€¢ GÃ¼ncelle");
         if (openDialogOnResult) showReleaseModal();
       } else {
         updateAvailable = false;
-        setBadgeState("ok", "v" + cur + " • Güncel");
+        setBadgeState("ok", "v" + cur + " â€¢ GÃ¼ncel");
         if (openDialogOnResult) showReleaseModal();
       }
     } catch (_) {
       updateAvailable = false;
-      setBadgeState("ok", "v" + cur + " • Kontrol Et");
+      setBadgeState("ok", "v" + cur + " â€¢ Kontrol Et");
       if (openDialogOnResult) {
         document.getElementById("sm-vm-title").textContent = "StarMeet v" + cur;
-        document.getElementById("sm-vm-sub").textContent = "Yüklü sürüm bilgisi";
-        document.getElementById("sm-vm-notes").textContent = "GitHub üzerinde henüz yayınlanmış bir Release paketi bulunamadı veya bağlantı kurulamadı.";
+        document.getElementById("sm-vm-sub").textContent = "YÃ¼klÃ¼ sÃ¼rÃ¼m bilgisi";
+        document.getElementById("sm-vm-notes").textContent = "GitHub Ã¼zerinde henÃ¼z yayÄ±nlanmÄ±ÅŸ bir Release paketi bulunamadÄ± veya baÄŸlantÄ± kurulamadÄ±.";
         document.getElementById("sm-vm-download").style.display = "none";
         modal.style.display = "flex";
       }
@@ -183,19 +183,19 @@
     const dlBtn = document.getElementById("sm-vm-download");
 
     if (updateAvailable && latestRelease) {
-      document.getElementById("sm-vm-title").textContent = "Yeni Sürüm Mevcut: v" + latestTag;
-      document.getElementById("sm-vm-sub").textContent = "Mevcut sürümünüz: v" + cur;
-      document.getElementById("sm-vm-notes").textContent = latestRelease.body || "Yeni performans ve özellik iyileştirmeleri hazır.";
+      document.getElementById("sm-vm-title").textContent = "Yeni SÃ¼rÃ¼m Mevcut: v" + latestTag;
+      document.getElementById("sm-vm-sub").textContent = "Mevcut sÃ¼rÃ¼mÃ¼nÃ¼z: v" + cur;
+      document.getElementById("sm-vm-notes").textContent = latestRelease.body || "Yeni performans ve Ã¶zellik iyileÅŸtirmeleri hazÄ±r.";
       const exeAsset = (latestRelease.assets || []).find(a => /\.exe$/i.test(a.name));
       const targetUrl = exeAsset ? exeAsset.browser_download_url : (latestRelease.html_url || REPO_RELEASES_URL);
       dlBtn.style.display = "block";
       dlBtn.onclick = () => window.open(targetUrl, "_blank");
     } else {
-      document.getElementById("sm-vm-title").textContent = "Son Sürümü Kullanıyorsunuz";
-      document.getElementById("sm-vm-sub").textContent = "Aktif sürüm: v" + cur;
+      document.getElementById("sm-vm-title").textContent = "Son SÃ¼rÃ¼mÃ¼ KullanÄ±yorsunuz";
+      document.getElementById("sm-vm-sub").textContent = "Aktif sÃ¼rÃ¼m: v" + cur;
       document.getElementById("sm-vm-notes").textContent = (latestRelease && latestRelease.body)
         ? latestRelease.body
-        : "StarMeet güncel durumda. Yeni bir sürüm yayınlandığında sağ üstteki rozet otomatik olarak sizi uyaracaktır.";
+        : "StarMeet gÃ¼ncel durumda. Yeni bir sÃ¼rÃ¼m yayÄ±nlandÄ±ÄŸÄ±nda saÄŸ Ã¼stteki rozet otomatik olarak sizi uyaracaktÄ±r.";
       dlBtn.style.display = "none";
     }
     modal.style.display = "flex";
