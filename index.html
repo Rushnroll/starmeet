@@ -2476,12 +2476,58 @@
     });
   }
 
+  function findBottomLeftControls() {
+    let camBox = null;
+    let settingsBtn = null;
+    const els = Array.from(document.querySelectorAll("div, button, a, section"));
+    for (const el of els) {
+      if (el.id === "smGamingPerfPill") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.left < window.innerWidth * 0.4 && r.top > window.innerHeight * 0.65) {
+        const txt = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
+        if (!camBox && /kameras*&s*ses/i.test(txt) && r.height >= 28 && r.height <= 90) {
+          camBox = el;
+        }
+        if (!settingsBtn && /^ayarlar$/i.test(txt) && r.height >= 20 && r.height <= 60) {
+          settingsBtn = el;
+        }
+      }
+    }
+    return { camBox, settingsBtn };
+  }
+
+  function positionPerfButton() {
+    const btn = document.getElementById("smGamingPerfPill");
+    if (!btn) return;
+    const { camBox, settingsBtn } = findBottomLeftControls();
+    if (!camBox) {
+      btn.style.setProperty("left", "14px", "important");
+      btn.style.setProperty("bottom", "145px", "important");
+      return;
+    }
+    const camRect = camBox.getBoundingClientRect();
+    let gap = 8;
+    if (settingsBtn) {
+      const setRect = settingsBtn.getBoundingClientRect();
+      const measuredGap = Math.round(camRect.top - setRect.bottom);
+      if (measuredGap >= 4 && measuredGap <= 32) {
+        gap = measuredGap;
+      }
+    }
+    const bottomOffset = Math.max(24, Math.round(window.innerHeight - camRect.top + gap));
+    btn.style.setProperty("left", Math.round(camRect.left) + "px", "important");
+    btn.style.setProperty("bottom", bottomOffset + "px", "important");
+    btn.style.setProperty("top", "auto", "important");
+  }
+
   function updateButtonLabel() {
     const btn = document.getElementById("smGamingPerfPill");
     if (!btn) return;
     btn.textContent = gamingMode
       ? "Oyun Modu: AÇIK (360p/15fps • Düşük CPU)"
       : "Oyun Modu: KAPALI (Normal)";
+    positionPerfButton();
   }
 
   function setGamingMode(nextVal) {
@@ -2493,28 +2539,33 @@
   }
 
   function ensureToggleButton() {
-    if (document.getElementById("smGamingPerfPill")) {
-      updateButtonLabel();
-      return;
+    if (!document.getElementById("smGamingPerfPill")) {
+      const btn = document.createElement("button");
+      btn.id = "smGamingPerfPill";
+      btn.type = "button";
+      btn.title = "Oyun sırasında CPU, RAM ve kamera yükünü azaltır";
+      btn.addEventListener("click", () => setGamingMode(!gamingMode));
+      document.body.appendChild(btn);
     }
-    const btn = document.createElement("button");
-    btn.id = "smGamingPerfPill";
-    btn.type = "button";
-    btn.title = "Oyun sırasında CPU, RAM ve kamera yükünü azaltır";
-    btn.addEventListener("click", () => setGamingMode(!gamingMode));
-    document.body.appendChild(btn);
     updateButtonLabel();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     ensureToggleButton();
     setGamingMode(gamingMode);
-    setInterval(syncLiveStreams, 2000);
+    setTimeout(positionPerfButton, 200);
+    setTimeout(positionPerfButton, 800);
+    setInterval(() => {
+      syncLiveStreams();
+      positionPerfButton();
+    }, 1500);
   });
   window.addEventListener("load", () => {
     ensureToggleButton();
     setGamingMode(gamingMode);
+    positionPerfButton();
   });
+  window.addEventListener("resize", positionPerfButton);
 })();
 </script>
 </body>
