@@ -28,7 +28,8 @@ function createWindow() {
   const preloadCandidate = path.join(__dirname, "preload.js");
   const hasPreload = fs.existsSync(preloadCandidate);
 
-  mainWindow = new BrowserWindow({
+  mainWindow = 
+    icon: path.join(__dirname, "Logo.png"),
     width: 1360,
     height: 840,
     minWidth: 960,
