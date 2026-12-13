@@ -956,6 +956,9 @@
     border-color: #38bdf8;
   }
 </style>
+<style id="starmeet-clean-top-badge">
+  #sm-clean-top-install-fix { display: inline-flex; align-items: center; }
+</style>
 </head>
 <body>
 
@@ -2387,6 +2390,36 @@
   } else {
     setTimeout(moveBottomToolsToSettings, 50);
   }
+})();
+</script>
+<script id="starmeet-clean-top-badge-script">
+(function () {
+  function cleanDuplicateTopInstall() {
+    const matches = [];
+    document.querySelectorAll("a, button, span, div").forEach((el) => {
+      const text = (el.textContent || "").trim();
+      if (text === "Uygulamayı PC'ye Kur") {
+        const rect = el.getBoundingClientRect();
+        const isTopRight = rect.left > window.innerWidth * 0.65 && rect.top < 140;
+        const nearVersion = !!(el.parentElement && /v1.d+.d+|Güncel/i.test(el.parentElement.textContent || ""));
+        if (isTopRight || nearVersion) {
+          const target = el.closest("a, button") || el;
+          if (!matches.includes(target)) matches.push(target);
+        }
+      }
+    });
+    matches.forEach((node) => {
+      node.style.display = "none";
+      node.remove();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(cleanDuplicateTopInstall, 150));
+  } else {
+    setTimeout(cleanDuplicateTopInstall, 150);
+  }
+  setTimeout(cleanDuplicateTopInstall, 600);
 })();
 </script>
 </body>
