@@ -245,8 +245,9 @@ ipcMain.handle("sm-save-replay", async (_event, payload) => {
       const targetDir = path.join(getReplayBaseDir(), dayFolder);
       fs.mkdirSync(targetDir, { recursive: true });
 
-      const fileName = "StarReplay_" + dayFolder + "_" + formatTimestamp(now) + ".webm";
-      const fullPath = path.join(targetDir, fileName);
+      const baseName = "StarReplay_" + dayFolder + "_" + formatTimestamp(now);
+      const webmPath = path.join(targetDir, baseName + ".webm");
+      const mp4Path = path.join(targetDir, baseName + ".mp4");
 
       let buffer = null;
       if (payload && Array.isArray(payload.bytes)) {
@@ -256,11 +257,49 @@ ipcMain.handle("sm-save-replay", async (_event, payload) => {
       }
 
       if (!buffer || buffer.length < 100) {
-        return { ok: false, error: "Bos veya eksik kayit verisi (" + (buffer ? buffer.length : 0) + " bayt)" };
+        return { ok: false, error: "Bos kayit verisi" };
       }
 
-      fs.writeFileSync(fullPath, buffer);
-      return { ok: true, filePath: fullPath, folder: targetDir, bytes: buffer.length };
+      fs.writeFileSync(webmPath, buffer);
+
+      let ffmpegBin = "ffmpeg";
+      try {
+        const resolved = require("ffmpeg-static");
+        if (resolved) {
+          const unpacked = resolved.includes("app.asar")
+            ? resolved.replace("app.asar", "app.asar.unpacked")
+            : resolved;
+          ffmpegBin = fs.existsSync(unpacked) ? unpacked : resolved;
+        }
+      } catch (_) {}
+
+      try {
+        execFileSync(ffmpegBin, [
+          "-y",
+          "-i", webmPath,
+          "-c:v", "libx264",
+          "-preset", "ultrafast",
+          "-crf", "23",
+          "-pix_fmt", "yuv420p",
+          "-movflags", "+faststart",
+          mp4Path
+        ], { windowsHide: true, timeout: 180000 });
+
+        if (fs.existsSync(mp4Path) && fs.statSync(mp4Path).size > 100) {
+          try { fs.unlinkSync(webmPath); } catch (_) {}
+          return { ok: true, filePath: mp4Path, folder: targetDir, bytes: fs.statSync(mp4Path).size, format: "mp4" };
+        }
+        return { ok: true, filePath: webmPath, folder: targetDir, bytes: buffer.length, format: "webm", mp4Error: "mp4 cikti olusmadi" };
+      } catch (ffErr) {
+        return {
+          ok: true,
+          filePath: webmPath,
+          folder: targetDir,
+          bytes: buffer.length,
+          format: "webm",
+          mp4Error: (ffErr && ffErr.message ? ffErr.message : String(ffErr)) + " | bin=" + ffmpegBin
+        };
+      }
     } catch (err) {
       return { ok: false, error: err && err.message ? err.message : String(err) };
     }
