@@ -956,16 +956,13 @@
     border-color: #38bdf8;
   }
 </style>
-<style id="starmeet-center-install-btn">
-  #sm-centered-install-wrap {
-    position: fixed;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+<style id="starmeet-top-center-pwa">
+  #btnInstallPwa {
+    position: fixed !important;
+    top: 10px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 1050 !important;
   }
 </style>
 </head>
@@ -2399,42 +2396,6 @@
   } else {
     setTimeout(moveBottomToolsToSettings, 50);
   }
-})();
-</script>
-<script id="starmeet-center-install-btn-script">
-(function () {
-  function placeInstallInTopCenter() {
-    let wrap = document.getElementById("sm-centered-install-wrap");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "sm-centered-install-wrap";
-      document.body.appendChild(wrap);
-    }
-
-    const all = Array.from(document.querySelectorAll("a, button, span, div"));
-    for (const el of all) {
-      if (el.closest("#sm-centered-install-wrap")) continue;
-      const txt = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
-      if (/uygulamay[ıi]s*pc['’]?s*yes*kur|kurs*(.exe)/i.test(txt)) {
-        const target = el.closest("a, button") || el;
-        if (target && !wrap.contains(target) && target.id !== "sm-centered-install-wrap") {
-          target.style.position = "static";
-          target.style.removeProperty("display");
-          wrap.innerHTML = "";
-          wrap.appendChild(target);
-          break;
-        }
-      }
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    placeInstallInTopCenter();
-    setTimeout(placeInstallInTopCenter, 250);
-    setTimeout(placeInstallInTopCenter, 800);
-  });
-  window.addEventListener("load", placeInstallInTopCenter);
-  setInterval(placeInstallInTopCenter, 1200);
 })();
 </script>
 </body>
