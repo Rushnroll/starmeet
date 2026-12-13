@@ -2562,5 +2562,49 @@
   window.addEventListener("resize", positionPerfButton);
 })();
 </script>
+<script id="starmeet-app-gaming-integration">
+(function () {
+  function stopVideoTracksOnElement(vid) {
+    if (!vid || !vid.srcObject || !vid.srcObject.getVideoTracks) return;
+    vid.srcObject.getVideoTracks().forEach((track) => {
+      try {
+        track.enabled = false;
+        track.stop();
+      } catch (_) {}
+    });
+  }
+
+  function enforceCameraOffState() {
+    document.querySelectorAll("video").forEach((vid) => {
+      const isOff = vid.dataset.smCamOff === "1" || vid.getAttribute("data-cam-off") === "1";
+      if (isOff) {
+        stopVideoTracksOnElement(vid);
+      }
+    });
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (!btn) return;
+    const label = (btn.innerText || btn.textContent || "").trim().toLowerCase();
+    if (/kameras*(kapat|kapal[ıi]|off)|cameras*(off|mute)/i.test(label)) {
+      setTimeout(enforceCameraOffState, 80);
+      setTimeout(enforceCameraOffState, 300);
+    }
+  }, true);
+
+  window.addEventListener("starmeet:gaming-mode", (ev) => {
+    const active = !!(ev && ev.detail && ev.detail.enabled);
+    if (window.electronAPI && typeof window.electronAPI.setGamingMode === "function") {
+      window.electronAPI.setGamingMode(active);
+    }
+    if (active) {
+      enforceCameraOffState();
+    }
+  });
+
+  setInterval(enforceCameraOffState, 1500);
+})();
+</script>
 </body>
 </html>
