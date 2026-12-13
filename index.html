@@ -2606,5 +2606,35 @@
   setInterval(enforceCameraOffState, 1500);
 })();
 </script>
+<script id="starmeet-direct-updater-hook">
+(function () {
+function bindUpdateButtons() {
+const btns = Array.from(document.querySelectorAll("button, a, [role='button']"));
+btns.forEach((el) => {
+  if (el.dataset.smDirectUpdateBound === "1") return;
+  const txt = (el.innerText || el.textContent || "").trim().toLowerCase();
+  if (/güncelle/i.test(txt) && !/cihaz|kulaklık|ses çıkışı/i.test(txt)) {
+    el.dataset.smDirectUpdateBound = "1";
+    el.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const api = window.starmeetUpdate || window.electronAPI || null;
+      if (api && typeof api.startUpdate === "function") {
+        el.textContent = el.textContent.replace(/Güncelle/i, "İndiriliyor...");
+        await api.startUpdate();
+      } else if (window.electron && window.electron.ipcRenderer && window.electron.ipcRenderer.invoke) {
+        await window.electron.ipcRenderer.invoke("sm-start-update");
+      }
+    }, true);
+  }
+});
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+bindUpdateButtons();
+setInterval(bindUpdateButtons, 1500);
+});
+})();
+</script>
 </body>
 </html>

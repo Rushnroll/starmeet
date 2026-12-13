@@ -102,3 +102,93 @@ app.whenReady().then(() => {
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
+
+// === STARMEET AUTO UPDATER START ===
+(function () {
+const { ipcMain, BrowserWindow } = require("electron");
+let autoUpdater = null;
+try {
+({ autoUpdater } = require("electron-updater"));
+} catch (_) {}
+
+if (!autoUpdater) return;
+
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = true;
+
+function broadcastUpdateStatus(payload) {
+BrowserWindow.getAllWindows().forEach((win) => {
+  if (win && !win.isDestroyed() && win.webContents) {
+    win.webContents.send("sm-update-status", payload);
+  }
+});
+}
+
+autoUpdater.on("checking-for-update", () => {
+broadcastUpdateStatus({ state: "checking", message: "Güncelleme kontrol ediliyor..." });
+});
+
+autoUpdater.on("update-available", (info) => {
+broadcastUpdateStatus({
+  state: "available",
+  version: info && info.version ? info.version : "",
+  message: "Yeni sürüm bulundu: v" + (info && info.version ? info.version : "")
+});
+});
+
+autoUpdater.on("update-not-available", (info) => {
+broadcastUpdateStatus({
+  state: "not-available",
+  version: info && info.version ? info.version : "",
+  message: "Uygulama güncel."
+});
+});
+
+autoUpdater.on("download-progress", (progress) => {
+const pct = progress && typeof progress.percent === "number" ? Math.round(progress.percent) : 0;
+broadcastUpdateStatus({
+  state: "downloading",
+  percent: pct,
+  message: "Güncelleme indiriliyor... %" + pct
+});
+});
+
+autoUpdater.on("update-downloaded", (info) => {
+broadcastUpdateStatus({
+  state: "downloaded",
+  version: info && info.version ? info.version : "",
+  message: "Güncelleme indirildi, kuruluyor..."
+});
+setTimeout(() => {
+  try {
+    autoUpdater.quitAndInstall(false, true);
+  } catch (_) {}
+}, 400);
+});
+
+autoUpdater.on("error", (err) => {
+broadcastUpdateStatus({
+  state: "error",
+  message: "Güncelleme hatası: " + (err && err.message ? err.message : "Bağlantı kurulamadı")
+});
+});
+
+ipcMain.handle("sm-check-update", async () => {
+try {
+  const res = await autoUpdater.checkForUpdates();
+  return { ok: true, version: res && res.updateInfo ? res.updateInfo.version : null };
+} catch (err) {
+  return { ok: false, error: err && err.message ? err.message : String(err) };
+}
+});
+
+ipcMain.handle("sm-start-update", async () => {
+try {
+  await autoUpdater.downloadUpdate();
+  return { ok: true };
+} catch (err) {
+  return { ok: false, error: err && err.message ? err.message : String(err) };
+}
+});
+})();
+// === STARMEET AUTO UPDATER END ===
