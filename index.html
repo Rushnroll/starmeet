@@ -956,11 +956,16 @@
     border-color: #38bdf8;
   }
 </style>
-<style id="starmeet-clean-top-badge">
-  header a[href*=".exe"],
-  header button[data-install],
-  nav a[href*=".exe"] {
-    display: none !important;
+<style id="starmeet-center-install-btn">
+  #sm-centered-install-wrap {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 </style>
 </head>
@@ -2396,35 +2401,40 @@
   }
 })();
 </script>
-<script id="starmeet-clean-top-badge-script">
+<script id="starmeet-center-install-btn-script">
 (function () {
-  function removeRightInstallButton() {
-    const candidates = Array.from(document.querySelectorAll("a, button, span, div"));
-    candidates.forEach((el) => {
-      const rawText = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
-      const hasInstallText = /uygulamay[ıi]s*pc['’]?s*yes*kur/i.test(rawText);
-      if (!hasInstallText) return;
+  function placeInstallInTopCenter() {
+    let wrap = document.getElementById("sm-centered-install-wrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "sm-centered-install-wrap";
+      document.body.appendChild(wrap);
+    }
 
-      const rect = el.getBoundingClientRect();
-      const inUpperArea = rect.top >= 0 && rect.top < 150;
-      const onRightHalf = rect.left > window.innerWidth * 0.5;
-
-      if (inUpperArea && onRightHalf) {
-        const clickable = el.closest("a, button") || el;
-        clickable.style.setProperty("display", "none", "important");
-        clickable.remove();
+    const all = Array.from(document.querySelectorAll("a, button, span, div"));
+    for (const el of all) {
+      if (el.closest("#sm-centered-install-wrap")) continue;
+      const txt = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
+      if (/uygulamay[ıi]s*pc['’]?s*yes*kur|kurs*(.exe)/i.test(txt)) {
+        const target = el.closest("a, button") || el;
+        if (target && !wrap.contains(target) && target.id !== "sm-centered-install-wrap") {
+          target.style.position = "static";
+          target.style.removeProperty("display");
+          wrap.innerHTML = "";
+          wrap.appendChild(target);
+          break;
+        }
       }
-    });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    removeRightInstallButton();
-    setTimeout(removeRightInstallButton, 200);
-    setTimeout(removeRightInstallButton, 700);
-    setTimeout(removeRightInstallButton, 1500);
+    placeInstallInTopCenter();
+    setTimeout(placeInstallInTopCenter, 250);
+    setTimeout(placeInstallInTopCenter, 800);
   });
-  window.addEventListener("load", removeRightInstallButton);
-  setInterval(removeRightInstallButton, 1000);
+  window.addEventListener("load", placeInstallInTopCenter);
+  setInterval(placeInstallInTopCenter, 1200);
 })();
 </script>
 </body>
