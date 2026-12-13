@@ -2759,7 +2759,7 @@ setInterval(bindUpdateButtons, 1500);
   async function buildCombinedStream() {
     const screenStream = await navigator.mediaDevices.getDisplayMedia({
       video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
-      audio: true
+      audio: false
     });
     activeStreams.push(screenStream);
 
@@ -2781,7 +2781,6 @@ setInterval(bindUpdateButtons, 1500);
         ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
       }
 
-      // Görüntülü görüşme (StarMeet) kendi video/audio akışını sağ alt köşeye PiP olarak çiz
       const remoteOrLocalVid = document.querySelector("video:not([muted])") || document.querySelector("video");
       if (remoteOrLocalVid && remoteOrLocalVid !== vid && remoteOrLocalVid.readyState >= 2) {
         const pipW = 384;
@@ -2815,12 +2814,6 @@ setInterval(bindUpdateButtons, 1500);
         const dest = audioCtx.createMediaStreamDestination();
         let hasAudio = false;
 
-        if (screenStream.getAudioTracks().length > 0) {
-          const scrAudio = audioCtx.createMediaStreamSource(new MediaStream(screenStream.getAudioTracks()));
-          scrAudio.connect(dest);
-          hasAudio = true;
-        }
-
         document.querySelectorAll("audio, video").forEach((el) => {
           if (el !== vid && el.srcObject && el.srcObject.getAudioTracks && el.srcObject.getAudioTracks().length > 0) {
             try {
@@ -2849,7 +2842,7 @@ setInterval(bindUpdateButtons, 1500);
 
       const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
         ? "video/webm;codecs=vp9,opus"
-        : "video/webm";
+        : (MediaRecorder.isTypeSupported("video/webm;codecs=vp8") ? "video/webm;codecs=vp8" : "video/webm");
 
       mediaRecorder = new MediaRecorder(stream, { mimeType });
       mediaRecorder.ondataavailable = (ev) => {

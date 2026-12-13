@@ -261,18 +261,22 @@ try {
 // === STARMEET REPLAY IPC END ===
 
 
+
+
 // === STARMEET DISPLAY MEDIA START ===
 (function () {
-  const { app, desktopCapturer, screen } = require("electron");
+  const { app, desktopCapturer, screen, session } = require("electron");
 
   app.whenReady().then(() => {
     try {
-      const { session } = require("electron");
       if (session && session.defaultSession && typeof session.defaultSession.setDisplayMediaRequestHandler === "function") {
         session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
           try {
             const displays = screen && typeof screen.getAllDisplays === "function" ? screen.getAllDisplays() : [];
-            const sources = await desktopCapturer.getSources({ types: ["screen"] });
+            const sources = await desktopCapturer.getSources({
+              types: ["screen"],
+              thumbnailSize: { width: 1, height: 1 }
+            });
             const sorted = sources.map((s, idx) => {
               const disp = displays[idx] || displays.find((d) => String(d.id) === String(s.display_id)) || null;
               return {
@@ -283,7 +287,7 @@ try {
 
             const chosen = (sorted[1] && sorted[1].source) || (sorted[0] && sorted[0].source) || sources[0];
             if (chosen) {
-              callback({ video: chosen, audio: "loopback" });
+              callback({ video: chosen });
             } else {
               callback({});
             }
