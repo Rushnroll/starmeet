@@ -965,6 +965,28 @@
     z-index: 1050 !important;
   }
 </style>
+<style id="starmeet-gaming-perf-style">
+  body.sm-gaming-mode * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  #smGamingPerfPill {
+    position: fixed;
+    bottom: 52px;
+    left: 14px;
+    z-index: 1040;
+    background: rgba(18, 24, 38, 0.9);
+    color: #e6edf7;
+    border: 1px solid rgba(120, 145, 190, 0.35);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+</style>
 </head>
 <body>
 
@@ -2396,6 +2418,103 @@
   } else {
     setTimeout(moveBottomToolsToSettings, 50);
   }
+})();
+</script>
+<script id="starmeet-gaming-perf-script">
+(function () {
+  const STORAGE_KEY = "starmeet_gaming_perf_mode";
+  let gamingMode = localStorage.getItem(STORAGE_KEY) === "1";
+
+  function applyCameraCapToStream(stream) {
+    if (!stream || !stream.getVideoTracks) return;
+    const maxW = gamingMode ? 640 : 1280;
+    const maxH = gamingMode ? 360 : 720;
+    const maxFps = gamingMode ? 15 : 30;
+    stream.getVideoTracks().forEach((track) => {
+      if (!gamingMode && track.readyState === "live" && !track.enabled) {
+        track.enabled = true;
+      }
+      if (track.applyConstraints) {
+        track.applyConstraints({
+          width: { ideal: maxW, max: maxW },
+          height: { ideal: maxH, max: maxH },
+          frameRate: { ideal: maxFps, max: maxFps }
+        }).catch(() => {});
+      }
+    });
+  }
+
+  const origGetUserMedia = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+    ? navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+    : null;
+
+  if (origGetUserMedia) {
+    navigator.mediaDevices.getUserMedia = async function (constraints) {
+      const nextConstraints = Object.assign({}, constraints || {});
+      if (nextConstraints.video) {
+        const baseVideo = typeof nextConstraints.video === "object" ? nextConstraints.video : {};
+        nextConstraints.video = Object.assign({}, baseVideo, {
+          width: gamingMode ? { ideal: 640, max: 640 } : (baseVideo.width || { ideal: 1280 }),
+          height: gamingMode ? { ideal: 360, max: 360 } : (baseVideo.height || { ideal: 720 }),
+          frameRate: gamingMode ? { ideal: 15, max: 15 } : (baseVideo.frameRate || { ideal: 30 })
+        });
+      }
+      const stream = await origGetUserMedia(nextConstraints);
+      applyCameraCapToStream(stream);
+      return stream;
+    };
+  }
+
+  function syncLiveStreams() {
+    document.querySelectorAll("video").forEach((vid) => {
+      if (vid.srcObject && vid.srcObject.getVideoTracks) {
+        applyCameraCapToStream(vid.srcObject);
+        if (gamingMode && vid.paused === false && vid.dataset.smCamOff === "1") {
+          vid.srcObject.getVideoTracks().forEach((t) => { t.enabled = false; });
+        }
+      }
+    });
+  }
+
+  function updateButtonLabel() {
+    const btn = document.getElementById("smGamingPerfPill");
+    if (!btn) return;
+    btn.textContent = gamingMode
+      ? "Oyun Modu: AÇIK (360p/15fps • Düşük CPU)"
+      : "Oyun Modu: KAPALI (Normal)";
+  }
+
+  function setGamingMode(nextVal) {
+    gamingMode = !!nextVal;
+    localStorage.setItem(STORAGE_KEY, gamingMode ? "1" : "0");
+    document.body.classList.toggle("sm-gaming-mode", gamingMode);
+    syncLiveStreams();
+    updateButtonLabel();
+  }
+
+  function ensureToggleButton() {
+    if (document.getElementById("smGamingPerfPill")) {
+      updateButtonLabel();
+      return;
+    }
+    const btn = document.createElement("button");
+    btn.id = "smGamingPerfPill";
+    btn.type = "button";
+    btn.title = "Oyun sırasında CPU, RAM ve kamera yükünü azaltır";
+    btn.addEventListener("click", () => setGamingMode(!gamingMode));
+    document.body.appendChild(btn);
+    updateButtonLabel();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    ensureToggleButton();
+    setGamingMode(gamingMode);
+    setInterval(syncLiveStreams, 2000);
+  });
+  window.addEventListener("load", () => {
+    ensureToggleButton();
+    setGamingMode(gamingMode);
+  });
 })();
 </script>
 </body>
