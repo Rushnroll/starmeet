@@ -2476,48 +2476,45 @@
     });
   }
 
-  function findBottomLeftControls() {
-    let camBox = null;
-    let settingsBtn = null;
-    const els = Array.from(document.querySelectorAll("div, button, a, section"));
-    for (const el of els) {
+  function getBottomLeftPair() {
+    let camEl = null;
+    let setEl = null;
+    const nodes = Array.from(document.querySelectorAll("button, a, div"));
+    for (const el of nodes) {
       if (el.id === "smGamingPerfPill") continue;
       const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      if (r.left < window.innerWidth * 0.4 && r.top > window.innerHeight * 0.65) {
-        const txt = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
-        if (!camBox && /kameras*&s*ses/i.test(txt) && r.height >= 28 && r.height <= 90) {
-          camBox = el;
-        }
-        if (!settingsBtn && /^ayarlar$/i.test(txt) && r.height >= 20 && r.height <= 60) {
-          settingsBtn = el;
-        }
+      if (r.width < 40 || r.height < 20 || r.height > 110) continue;
+      if (r.left > window.innerWidth * 0.35 || r.top < window.innerHeight * 0.65) continue;
+      const t = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
+      if (/kameras*&s*ses/i.test(t) && (!camEl || r.height <= camEl.getBoundingClientRect().height)) {
+        camEl = el;
+      }
+      if (/^ayarlar$/i.test(t)) {
+        setEl = el;
       }
     }
-    return { camBox, settingsBtn };
+    return { camEl, setEl };
   }
 
   function positionPerfButton() {
     const btn = document.getElementById("smGamingPerfPill");
     if (!btn) return;
-    const { camBox, settingsBtn } = findBottomLeftControls();
-    if (!camBox) {
-      btn.style.setProperty("left", "14px", "important");
-      btn.style.setProperty("bottom", "145px", "important");
-      return;
-    }
-    const camRect = camBox.getBoundingClientRect();
+    const { camEl, setEl } = getBottomLeftPair();
+    if (!camEl) return;
+
+    const camRect = camEl.getBoundingClientRect();
     let gap = 8;
-    if (settingsBtn) {
-      const setRect = settingsBtn.getBoundingClientRect();
-      const measuredGap = Math.round(camRect.top - setRect.bottom);
-      if (measuredGap >= 4 && measuredGap <= 32) {
-        gap = measuredGap;
-      }
+    if (setEl) {
+      const setRect = setEl.getBoundingClientRect();
+      const diff = Math.round(camRect.top - setRect.bottom);
+      if (diff >= 2 && diff <= 40) gap = diff;
     }
-    const bottomOffset = Math.max(24, Math.round(window.innerHeight - camRect.top + gap));
-    btn.style.setProperty("left", Math.round(camRect.left) + "px", "important");
-    btn.style.setProperty("bottom", bottomOffset + "px", "important");
+
+    const leftPx = Math.round(camRect.left);
+    const bottomPx = Math.round(window.innerHeight - camRect.top + gap);
+
+    btn.style.setProperty("left", leftPx + "px", "important");
+    btn.style.setProperty("bottom", bottomPx + "px", "important");
     btn.style.setProperty("top", "auto", "important");
   }
 
@@ -2553,8 +2550,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     ensureToggleButton();
     setGamingMode(gamingMode);
-    setTimeout(positionPerfButton, 200);
-    setTimeout(positionPerfButton, 800);
+    setTimeout(positionPerfButton, 150);
+    setTimeout(positionPerfButton, 600);
     setInterval(() => {
       syncLiveStreams();
       positionPerfButton();
