@@ -2494,7 +2494,7 @@
 
     if (camBox) {
       const cr = camBox.getBoundingClientRect();
-      leftPx = Math.round(cr.left);
+      leftPx = Math.round(cr.left) + 6;
       let gap = 8;
       if (setBtn) {
         const sr = setBtn.getBoundingClientRect();
