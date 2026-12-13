@@ -2608,32 +2608,59 @@
 </script>
 <script id="starmeet-direct-updater-hook">
 (function () {
-function bindUpdateButtons() {
-const btns = Array.from(document.querySelectorAll("button, a, [role='button']"));
-btns.forEach((el) => {
-  if (el.dataset.smDirectUpdateBound === "1") return;
-  const txt = (el.innerText || el.textContent || "").trim().toLowerCase();
-  if (/güncelle/i.test(txt) && !/cihaz|kulaklık|ses çıkışı/i.test(txt)) {
-    el.dataset.smDirectUpdateBound = "1";
-    el.addEventListener("click", async (ev) => {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      const api = window.starmeetUpdate || window.electronAPI || null;
-      if (api && typeof api.startUpdate === "function") {
-        el.textContent = el.textContent.replace(/Güncelle/i, "İndiriliyor...");
-        await api.startUpdate();
-      } else if (window.electron && window.electron.ipcRenderer && window.electron.ipcRenderer.invoke) {
-        await window.electron.ipcRenderer.invoke("sm-start-update");
-      }
-    }, true);
+  function setStatusLabel(el, text) {
+    if (!el) return;
+    if (el.textContent.includes("•")) {
+      const prefix = el.textContent.split("•")[0].trim();
+      el.textContent = prefix + " • " + text;
+    } else {
+      el.textContent = text;
+    }
   }
-});
-}
 
-document.addEventListener("DOMContentLoaded", () => {
-bindUpdateButtons();
-setInterval(bindUpdateButtons, 1500);
-});
+  function bindUpdateButtons() {
+    const btns = Array.from(document.querySelectorAll("button, a, [role='button'], span, div"));
+    btns.forEach((el) => {
+      if (el.dataset && el.dataset.smDesktopUpdateBound === "1") return;
+      const txt = (el.innerText || el.textContent || "").trim();
+      if (/güncelle/i.test(txt) && txt.length <= 45 && !/cihaz|kulaklık|ses çıkışı/i.test(txt)) {
+        if (el.dataset) el.dataset.smDesktopUpdateBound = "1";
+        el.style.cursor = "pointer";
+        el.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          const bridge = window.starmeetDesktop || null;
+          if (!bridge || typeof bridge.startUpdate !== "function") {
+            setStatusLabel(el, "Masaüstü köprüsü bulunamadı");
+            return;
+          }
+          setStatusLabel(el, "Bağlanıyor...");
+          if (typeof bridge.onUpdateStatus === "function") {
+            bridge.onUpdateStatus((status) => {
+              if (!status) return;
+              if (status.state === "checking") setStatusLabel(el, "Kontrol...");
+              else if (status.state === "available") setStatusLabel(el, "İndiriliyor...");
+              else if (status.state === "downloading") setStatusLabel(el, "İniyor %" + (status.percent || 0));
+              else if (status.state === "downloaded") setStatusLabel(el, "Kuruluyor...");
+              else if (status.state === "not-available") setStatusLabel(el, "Güncel");
+              else if (status.state === "error") setStatusLabel(el, "Tekrar Dene");
+            });
+          }
+          if (typeof bridge.checkUpdate === "function") {
+            await bridge.checkUpdate().catch(() => {});
+          }
+          await bridge.startUpdate().catch((err) => {
+            setStatusLabel(el, "Hata: " + (err && err.message ? err.message : "Başlatılamadı"));
+          });
+        }, true);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bindUpdateButtons();
+    setInterval(bindUpdateButtons, 1500);
+  });
 })();
 </script>
 </body>
