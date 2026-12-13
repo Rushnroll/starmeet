@@ -36,7 +36,8 @@
       "target": [
         "nsis"
       ],
-      "icon": "Logo.png"
+      "icon": "Logo.png",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": true,
