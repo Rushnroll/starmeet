@@ -2663,5 +2663,215 @@
   });
 })();
 </script>
+<script id="starmeet-replay-studio-script">
+(function () {
+  let mediaRecorder = null;
+  let chunks = [];
+  let activeStreams = [];
+  let rafId = null;
+  let timerInterval = null;
+  let startTime = 0;
+
+  function formatElapsed(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const s = String(totalSec % 60).padStart(2, "0");
+    return (h !== "00" ? h + ":" : "") + m + ":" + s;
+  }
+
+  function ensureReplayButton() {
+    let btn = document.getElementById("smReplayToggleBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "smReplayToggleBtn";
+      btn.type = "button";
+      btn.textContent = "Kaydı Başlat (StarReplay)";
+      btn.style.cssText = [
+        "position:fixed",
+        "right:20px",
+        "bottom:64px",
+        "z-index:9999",
+        "padding:8px 14px",
+        "border-radius:10px",
+        "border:1px solid rgba(239,68,68,0.55)",
+        "background:rgba(15,23,42,0.94)",
+        "color:#f8fafc",
+        "font-size:12px",
+        "font-weight:600",
+        "cursor:pointer"
+      ].join(";");
+      btn.addEventListener("click", () => {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          stopRecording(btn);
+        } else {
+          startRecording(btn);
+        }
+      });
+      document.body.appendChild(btn);
+    }
+    return btn;
+  }
+
+  async function buildCombinedStream() {
+    const bridge = window.starmeetDesktop || null;
+    if (!bridge || typeof bridge.getScreens !== "function") {
+      throw new Error("Masaüstü ekran yakalama köprüsü bulunamadı.");
+    }
+    const screens = await bridge.getScreens();
+    if (!screens || screens.length === 0) {
+      throw new Error("Aktif ekran bulunamadı.");
+    }
+
+    const capturedVideos = [];
+    for (const scr of screens) {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          mandatory: {
+            chromeMediaSource: "desktop",
+            chromeMediaSourceId: scr.id,
+            maxWidth: 1920,
+            maxHeight: 1080,
+            maxFrameRate: 30
+          }
+        }
+      });
+      activeStreams.push(stream);
+      const vid = document.createElement("video");
+      vid.srcObject = stream;
+      vid.muted = true;
+      await vid.play().catch(() => {});
+      capturedVideos.push(vid);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1920;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+
+    // Soldan sağa sıralı ekranlarda:
+    // index 0 -> Sol ekran (StarMeet görüşmesi -> sağ alt köşe PiP)
+    // index 1 -> Orta ekran (StarCraft oyunu -> tam ekran ana sahne)
+    const leftStarmeetVid = capturedVideos[0] || null;
+    const centerGameVid = capturedVideos[1] || capturedVideos[0] || null;
+
+    function drawFrame() {
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (centerGameVid && centerGameVid.readyState >= 2) {
+        ctx.drawImage(centerGameVid, 0, 0, canvas.width, canvas.height);
+      }
+
+      if (leftStarmeetVid && leftStarmeetVid !== centerGameVid && leftStarmeetVid.readyState >= 2) {
+        const pipW = 384;
+        const pipH = 216;
+        const padX = 20;
+        const padY = 24;
+        const pipX = canvas.width - pipW - padX;
+        const pipY = canvas.height - pipH - padY;
+
+        ctx.save();
+        ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
+        ctx.fillRect(pipX - 3, pipY - 3, pipW + 6, pipH + 6);
+        ctx.drawImage(leftStarmeetVid, pipX, pipY, pipW, pipH);
+        ctx.strokeStyle = "rgba(129, 140, 248, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pipX, pipY, pipW, pipH);
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(drawFrame);
+    }
+    drawFrame();
+
+    const outStream = canvas.captureStream(30);
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        const audioCtx = new AudioCtx();
+        const dest = audioCtx.createMediaStreamDestination();
+        let hasAudio = false;
+        document.querySelectorAll("audio, video").forEach((el) => {
+          if (el.srcObject && el.srcObject.getAudioTracks && el.srcObject.getAudioTracks().length > 0) {
+            try {
+              const srcNode = audioCtx.createMediaStreamSource(new MediaStream(el.srcObject.getAudioTracks()));
+              srcNode.connect(dest);
+              hasAudio = true;
+            } catch (_) {}
+          }
+        });
+        if (hasAudio) {
+          dest.stream.getAudioTracks().forEach((t) => outStream.addTrack(t));
+        }
+      }
+    } catch (_) {}
+
+    return outStream;
+  }
+
+  async function startRecording(btn) {
+    try {
+      btn.textContent = "Ekranlar hazırlanıyor...";
+      chunks = [];
+      activeStreams = [];
+      const stream = await buildCombinedStream();
+
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+        ? "video/webm;codecs=vp9,opus"
+        : "video/webm";
+
+      mediaRecorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (timerInterval) clearInterval(timerInterval);
+        activeStreams.forEach((st) => st.getTracks().forEach((tr) => tr.stop()));
+        activeStreams = [];
+
+        const blob = new Blob(chunks, { type: mimeType });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const b64 = String(reader.result || "").split(",")[1] || "";
+          const bridge = window.starmeetDesktop || null;
+          if (bridge && typeof bridge.saveReplay === "function") {
+            const res = await bridge.saveReplay({ base64: b64, ext: "webm" });
+            btn.textContent = res && res.ok ? "Kaydedildi (StarReplay)" : "Kayıt Hatası";
+            setTimeout(() => { btn.textContent = "Kaydı Başlat (StarReplay)"; }, 3000);
+          }
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorder.start(1000);
+      startTime = Date.now();
+      btn.style.borderColor = "rgba(34,197,94,0.75)";
+      btn.textContent = "Kaydı Durdur (00:00)";
+      timerInterval = setInterval(() => {
+        btn.textContent = "Kaydı Durdur (" + formatElapsed(Date.now() - startTime) + ")";
+      }, 1000);
+    } catch (err) {
+      btn.textContent = "Kayıt Hatası";
+      setTimeout(() => { btn.textContent = "Kaydı Başlat (StarReplay)"; }, 2500);
+    }
+  }
+
+  function stopRecording(btn) {
+    btn.style.borderColor = "rgba(239,68,68,0.55)";
+    btn.textContent = "Kaydediliyor...";
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", ensureReplayButton);
+  window.addEventListener("load", ensureReplayButton);
+})();
+</script>
 </body>
 </html>
