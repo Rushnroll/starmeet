@@ -183,12 +183,15 @@ try {
 });
 
 ipcMain.handle("sm-start-update", async () => {
-try {
-  await autoUpdater.downloadUpdate();
-  return { ok: true };
-} catch (err) {
-  return { ok: false, error: err && err.message ? err.message : String(err) };
-}
-});
+    try {
+      await autoUpdater.checkForUpdates();
+      const dl = await autoUpdater.downloadUpdate();
+      return { ok: true, downloaded: Array.isArray(dl) ? dl.length : 1 };
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      broadcastUpdateStatus({ state: "error", message: msg });
+      return { ok: false, error: msg };
+    }
+  });
 })();
 // === STARMEET AUTO UPDATER END ===
