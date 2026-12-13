@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 const { app, BrowserWindow, ipcMain } = require("electron");
 
 app.commandLine.appendSwitch("js-flags", "--max-old-space-size=512");
