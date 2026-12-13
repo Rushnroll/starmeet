@@ -42,9 +42,9 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
+      "artifactName": "StarMeet-Setup.exe",
       "installerIcon": "Logo.ico",
-      "uninstallerIcon": "Logo.ico",
-      "artifactName": "StarMeet-Setup.exe"
+      "uninstallerIcon": "Logo.ico"
     },
     "publish": [
       {

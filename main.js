@@ -29,12 +29,12 @@ function createWindow() {
   const hasPreload = fs.existsSync(preloadCandidate);
 
   mainWindow = new BrowserWindow({
+    icon: path.join(__dirname, "Logo.ico"),
     width: 1360,
     height: 840,
     minWidth: 1024,
     minHeight: 640,
     autoHideMenuBar: true,
-    icon: path.join(__dirname, "Logo.png"),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -92,6 +92,7 @@ app.on("second-instance", () => {
   }
 });
 
+if (process.platform === "win32" && app.setAppUserModelId) { app.setAppUserModelId("com.starmeet.desktop"); }
 app.whenReady().then(() => {
   createWindow();
   app.on("activate", () => {
