@@ -29,7 +29,7 @@ function createWindow() {
   const hasPreload = fs.existsSync(preloadCandidate);
 
   mainWindow = new BrowserWindow({
-    icon: path.join(__dirname, "Logo.ico"),
+    icon: path.join(__dirname, "icon.ico"),
     width: 1360,
     height: 840,
     minWidth: 1024,

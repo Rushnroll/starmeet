@@ -3111,5 +3111,62 @@ setTimeout(checkOnStartup, 1200);
 })();
 </script>
 <div id="sm-v116-note" style="position:fixed;bottom:10px;left:14px;z-index:9999;font-size:11px;opacity:0.75;pointer-events:none;">v1.1.6 • Otomatik Güncelleme Testi</div>
+<script id="starmeet-backdrop-close-panels">
+(function () {
+  function isVisible(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity || "1") === 0) {
+      return false;
+    }
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
+
+  function findOpenPanel(keywords) {
+    const candidates = Array.from(document.querySelectorAll("div, section, aside, dialog, [role='dialog']"));
+    const visible = candidates.filter((el) => {
+      if (!isVisible(el)) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width >= window.innerWidth - 4 && rect.height >= window.innerHeight - 4) return false;
+      const text = (el.textContent || "").toLowerCase();
+      const idCls = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+      return keywords.some((k) => text.includes(k) || idCls.includes(k));
+    });
+    visible.sort((a, b) => (b.getBoundingClientRect().width * b.getBoundingClientRect().height) - (a.getBoundingClientRect().width * a.getBoundingClientRect().height));
+    return visible[0] || null;
+  }
+
+  function closePanel(panel) {
+    if (!panel) return false;
+    const closeBtn = panel.querySelector(
+      "button[aria-label*='kapat' i], button[aria-label*='close' i], [data-close], .close-btn, .btn-close"
+    );
+    if (closeBtn) {
+      closeBtn.click();
+      return true;
+    }
+    panel.style.display = "none";
+    panel.setAttribute("aria-hidden", "true");
+    return true;
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!target) return;
+    if (target.closest("button, a, input, select, textarea, label, [role='button']")) return;
+
+    const cameraPanel = findOpenPanel(["kamera & ses", "kamera ve ses", "camera", "gürültü engelleme", "nc açık"]);
+    if (cameraPanel && !cameraPanel.contains(target)) {
+      closePanel(cameraPanel);
+    }
+
+    const settingsPanel = findOpenPanel(["ayarlar", "settings"]);
+    if (settingsPanel && !settingsPanel.contains(target)) {
+      closePanel(settingsPanel);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>

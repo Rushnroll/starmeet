@@ -36,15 +36,15 @@
       "target": [
         "nsis"
       ],
-      "icon": "Logo.ico",
+      "icon": "icon.ico",
       "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "artifactName": "StarMeet-Setup.exe",
-      "installerIcon": "Logo.ico",
-      "uninstallerIcon": "Logo.ico"
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico"
     },
     "publish": [
       {
@@ -56,6 +56,6 @@
     "asarUnpack": [
       "**/node_modules/ffmpeg-static/**"
     ],
-    "icon": "Logo.ico"
+    "icon": "icon.ico"
   }
 }
