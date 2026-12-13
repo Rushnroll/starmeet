@@ -195,3 +195,104 @@ ipcMain.handle("sm-start-update", async () => {
   });
 })();
 // === STARMEET AUTO UPDATER END ===
+
+
+// === STARMEET REPLAY IPC START ===
+(function () {
+const { ipcMain, desktopCapturer, app } = require("electron");
+const os = require("os");
+
+function getReplayBaseDir() {
+const desktopDir = path.join(os.homedir(), "Desktop");
+return path.join(desktopDir, "StarReplay");
+}
+
+function formatDateFolder(d) {
+const y = d.getFullYear();
+const m = String(d.getMonth() + 1).padStart(2, "0");
+const day = String(d.getDate()).padStart(2, "0");
+return y + "-" + m + "-" + day;
+}
+
+function formatTimestamp(d) {
+const hh = String(d.getHours()).padStart(2, "0");
+const mm = String(d.getMinutes()).padStart(2, "0");
+const ss = String(d.getSeconds()).padStart(2, "0");
+return hh + "-" + mm + "-" + ss;
+}
+
+ipcMain.handle("sm-get-screens", async () => {
+try {
+  const sources = await desktopCapturer.getSources({
+    types: ["screen"],
+    thumbnailSize: { width: 320, height: 180 }
+  });
+  return sources.map((s, idx) => ({
+    id: s.id,
+    name: s.name || ("Ekran " + (idx + 1)),
+    thumbnail: s.thumbnail ? s.thumbnail.toDataURL() : ""
+  }));
+} catch (err) {
+  return [];
+}
+});
+
+ipcMain.handle("sm-save-replay", async (_event, payload) => {
+try {
+  const now = new Date();
+  const dayFolder = formatDateFolder(now);
+  const targetDir = path.join(getReplayBaseDir(), dayFolder);
+  fs.mkdirSync(targetDir, { recursive: true });
+
+  const ext = payload && payload.ext ? String(payload.ext).replace(/[^a-z0-9]/gi, "") : "webm";
+  const fileName = "StarReplay_" + dayFolder + "_" + formatTimestamp(now) + "." + (ext || "webm");
+  const fullPath = path.join(targetDir, fileName);
+
+  const base64Data = payload && payload.base64 ? String(payload.base64) : "";
+  const buffer = Buffer.from(base64Data, "base64");
+  fs.writeFileSync(fullPath, buffer);
+
+  return { ok: true, filePath: fullPath, folder: targetDir };
+} catch (err) {
+  return { ok: false, error: err && err.message ? err.message : String(err) };
+}
+});
+})();
+// === STARMEET REPLAY IPC END ===
+
+
+// === STARMEET DISPLAY MEDIA START ===
+(function () {
+  const { app, desktopCapturer, screen } = require("electron");
+
+  app.whenReady().then(() => {
+    try {
+      const { session } = require("electron");
+      if (session && session.defaultSession && typeof session.defaultSession.setDisplayMediaRequestHandler === "function") {
+        session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
+          try {
+            const displays = screen && typeof screen.getAllDisplays === "function" ? screen.getAllDisplays() : [];
+            const sources = await desktopCapturer.getSources({ types: ["screen"] });
+            const sorted = sources.map((s, idx) => {
+              const disp = displays[idx] || displays.find((d) => String(d.id) === String(s.display_id)) || null;
+              return {
+                source: s,
+                x: disp && disp.bounds ? disp.bounds.x : idx * 1920
+              };
+            }).sort((a, b) => (a.x || 0) - (b.x || 0));
+
+            const chosen = (sorted[1] && sorted[1].source) || (sorted[0] && sorted[0].source) || sources[0];
+            if (chosen) {
+              callback({ video: chosen, audio: "loopback" });
+            } else {
+              callback({});
+            }
+          } catch (_) {
+            callback({});
+          }
+        });
+      }
+    } catch (_) {}
+  });
+})();
+// === STARMEET DISPLAY MEDIA END ===
