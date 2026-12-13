@@ -3090,5 +3090,52 @@ setTimeout(checkOnStartup, 1200);
 });
 })();
 </script>
+<script id="starmeet-chat-hide-replay">
+(function () {
+const hiddenMap = new WeakMap();
+
+function isReplayButton(el) {
+if (!el || el.nodeType !== 1) return false;
+const txt = (el.textContent || "").trim();
+return /Kaydı Başlats*(StarReplay)|Kaydı Durdur|StarReplay/i.test(txt) &&
+  (el.tagName === "BUTTON" || el.getAttribute("role") === "button" || typeof el.onclick === "function");
+}
+
+function isChatDrawerOpen() {
+const panels = Array.from(document.querySelectorAll("div, section, aside"));
+return panels.some((p) => {
+  const txt = p.textContent || "";
+  if (!txt.includes("#starcraft") && !txt.includes("Mesaj yaz") && !txt.includes("ÇEVRİMİÇİ")) return false;
+  const r = p.getBoundingClientRect();
+  const cs = getComputedStyle(p);
+  return r.width > 180 && r.height > 180 && cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity || "1") > 0.1;
+});
+}
+
+function syncReplayVisibility() {
+const chatOpen = isChatDrawerOpen();
+const candidates = Array.from(document.querySelectorAll("button, [role='button'], div, span, a"));
+for (const el of candidates) {
+  if (!isReplayButton(el)) continue;
+  if (chatOpen) {
+    if (!hiddenMap.has(el)) {
+      hiddenMap.set(el, el.style.display || "");
+    }
+    el.style.display = "none";
+  } else if (hiddenMap.has(el)) {
+    el.style.display = hiddenMap.get(el);
+    hiddenMap.delete(el);
+  }
+}
+}
+
+const obs = new MutationObserver(() => syncReplayVisibility());
+window.addEventListener("DOMContentLoaded", () => {
+syncReplayVisibility();
+obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+});
+setInterval(syncReplayVisibility, 400);
+})();
+</script>
 </body>
 </html>
