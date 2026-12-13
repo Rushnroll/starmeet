@@ -28,14 +28,13 @@ function createWindow() {
   const preloadCandidate = path.join(__dirname, "preload.js");
   const hasPreload = fs.existsSync(preloadCandidate);
 
-  mainWindow = 
+  mainWindow = new BrowserWindow({
     width: 1360,
     height: 840,
-    minWidth: 960,
-    minHeight: 620,
-    show: true,
+    minWidth: 1024,
+    minHeight: 640,
     autoHideMenuBar: true,
-    backgroundColor: "#0b1020",
+    icon: path.join(__dirname, "Logo.png"),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -351,3 +350,20 @@ ipcMain.handle("sm-save-replay", async (_event, payload) => {
   });
 })();
 // === STARMEET DISPLAY MEDIA END ===
+
+
+function createMainWindow() {
+  const win = new BrowserWindow({
+    width: 1360,
+    height: 820,
+    minWidth: 1024,
+    minHeight: 640,
+    autoHideMenuBar: true,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true
+    }
+  });
+  win.loadFile("index.html");
+  return win;
+}
