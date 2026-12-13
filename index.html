@@ -2476,46 +2476,57 @@
     });
   }
 
-  function getBottomLeftPair() {
-    let camEl = null;
-    let setEl = null;
-    const nodes = Array.from(document.querySelectorAll("button, a, div"));
-    for (const el of nodes) {
-      if (el.id === "smGamingPerfPill") continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < 40 || r.height < 20 || r.height > 110) continue;
-      if (r.left > window.innerWidth * 0.35 || r.top < window.innerHeight * 0.65) continue;
-      const t = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
-      if (/kameras*&s*ses/i.test(t) && (!camEl || r.height <= camEl.getBoundingClientRect().height)) {
-        camEl = el;
-      }
-      if (/^ayarlar$/i.test(t)) {
-        setEl = el;
+  function getStackedControls() {
+    const items = Array.from(document.querySelectorAll("button, a, div, section"))
+      .filter((el) => {
+        if (el.id === "smGamingPerfPill") return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= 36 && r.height >= 20 && r.height <= 120 && r.left < window.innerWidth * 0.4 && r.top > window.innerHeight * 0.6;
+      });
+
+    let settingsCtrl = null;
+    let camCtrl = null;
+
+    for (const el of items) {
+      const txt = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
+      if (/^ayarlar$/i.test(txt)) {
+        settingsCtrl = el;
+      } else if (/kameras*&s*ses/i.test(txt)) {
+        const r = el.getBoundingClientRect();
+        if (!camCtrl || r.height <= camCtrl.getBoundingClientRect().height) {
+          camCtrl = el;
+        }
       }
     }
-    return { camEl, setEl };
+
+    return { settingsCtrl, camCtrl };
   }
 
   function positionPerfButton() {
     const btn = document.getElementById("smGamingPerfPill");
     if (!btn) return;
-    const { camEl, setEl } = getBottomLeftPair();
-    if (!camEl) return;
+    const { settingsCtrl, camCtrl } = getStackedControls();
+    if (!camCtrl) return;
 
-    const camRect = camEl.getBoundingClientRect();
-    let gap = 8;
-    if (setEl) {
-      const setRect = setEl.getBoundingClientRect();
-      const diff = Math.round(camRect.top - setRect.bottom);
-      if (diff >= 2 && diff <= 40) gap = diff;
+    const camRect = camCtrl.getBoundingClientRect();
+    let stepGap = 8;
+    if (settingsCtrl) {
+      const setRect = settingsCtrl.getBoundingClientRect();
+      const measuredStep = Math.round(camRect.top - setRect.bottom);
+      if (measuredStep >= 0 && measuredStep <= 48) {
+        stepGap = measuredStep;
+      }
     }
 
-    const leftPx = Math.round(camRect.left);
-    const bottomPx = Math.round(window.innerHeight - camRect.top + gap);
+    const leftAlign = Math.round(camRect.left);
+    const bottomOffset = Math.round(window.innerHeight - camRect.top + stepGap);
 
-    btn.style.setProperty("left", leftPx + "px", "important");
-    btn.style.setProperty("bottom", bottomPx + "px", "important");
+    btn.style.setProperty("position", "fixed", "important");
+    btn.style.setProperty("left", leftAlign + "px", "important");
+    btn.style.setProperty("bottom", bottomOffset + "px", "important");
     btn.style.setProperty("top", "auto", "important");
+    btn.style.setProperty("right", "auto", "important");
+    btn.style.setProperty("margin", "0", "important");
   }
 
   function updateButtonLabel() {
@@ -2547,20 +2558,22 @@
     updateButtonLabel();
   }
 
+  function scheduleAlign() {
+    positionPerfButton();
+    requestAnimationFrame(positionPerfButton);
+    setTimeout(positionPerfButton, 120);
+    setTimeout(positionPerfButton, 450);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     ensureToggleButton();
     setGamingMode(gamingMode);
-    setTimeout(positionPerfButton, 150);
-    setTimeout(positionPerfButton, 600);
-    setInterval(() => {
-      syncLiveStreams();
-      positionPerfButton();
-    }, 1500);
+    scheduleAlign();
   });
   window.addEventListener("load", () => {
     ensureToggleButton();
     setGamingMode(gamingMode);
-    positionPerfButton();
+    scheduleAlign();
   });
   window.addEventListener("resize", positionPerfButton);
 })();
