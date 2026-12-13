@@ -957,7 +957,11 @@
   }
 </style>
 <style id="starmeet-clean-top-badge">
-  #sm-clean-top-install-fix { display: inline-flex; align-items: center; }
+  header a[href*=".exe"],
+  header button[data-install],
+  nav a[href*=".exe"] {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -999,7 +1003,7 @@
     
     
     
-    <a id="downloadExeBtn" href="https://github.com/Rushnroll/starmeet/releases/latest/download/StarMeet-Setup.exe" target="_blank">Uygulamayı PC'ye Kur (.exe)</a>
+    
   </header>
 
   <!-- PRE-JOIN LOBBY -->
@@ -2394,32 +2398,33 @@
 </script>
 <script id="starmeet-clean-top-badge-script">
 (function () {
-  function cleanDuplicateTopInstall() {
-    const matches = [];
-    document.querySelectorAll("a, button, span, div").forEach((el) => {
-      const text = (el.textContent || "").trim();
-      if (text === "Uygulamayı PC'ye Kur") {
-        const rect = el.getBoundingClientRect();
-        const isTopRight = rect.left > window.innerWidth * 0.65 && rect.top < 140;
-        const nearVersion = !!(el.parentElement && /v1.d+.d+|Güncel/i.test(el.parentElement.textContent || ""));
-        if (isTopRight || nearVersion) {
-          const target = el.closest("a, button") || el;
-          if (!matches.includes(target)) matches.push(target);
-        }
+  function removeRightInstallButton() {
+    const candidates = Array.from(document.querySelectorAll("a, button, span, div"));
+    candidates.forEach((el) => {
+      const rawText = (el.innerText || el.textContent || "").replace(/s+/g, " ").trim();
+      const hasInstallText = /uygulamay[ıi]s*pc['’]?s*yes*kur/i.test(rawText);
+      if (!hasInstallText) return;
+
+      const rect = el.getBoundingClientRect();
+      const inUpperArea = rect.top >= 0 && rect.top < 150;
+      const onRightHalf = rect.left > window.innerWidth * 0.5;
+
+      if (inUpperArea && onRightHalf) {
+        const clickable = el.closest("a, button") || el;
+        clickable.style.setProperty("display", "none", "important");
+        clickable.remove();
       }
-    });
-    matches.forEach((node) => {
-      node.style.display = "none";
-      node.remove();
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(cleanDuplicateTopInstall, 150));
-  } else {
-    setTimeout(cleanDuplicateTopInstall, 150);
-  }
-  setTimeout(cleanDuplicateTopInstall, 600);
+  document.addEventListener("DOMContentLoaded", () => {
+    removeRightInstallButton();
+    setTimeout(removeRightInstallButton, 200);
+    setTimeout(removeRightInstallButton, 700);
+    setTimeout(removeRightInstallButton, 1500);
+  });
+  window.addEventListener("load", removeRightInstallButton);
+  setInterval(removeRightInstallButton, 1000);
 })();
 </script>
 </body>
